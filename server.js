@@ -1,6 +1,7 @@
 const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws');
 const n=v=>Number(v)||0;
-// Senha interna do painel DEV (se mudar no Render, mude também no index.html)
+// Senha do painel DEV. DEFINA ADMIN_PASS no Render (Environment). A senha NÃO fica mais no index.html: você digita no jogo.
+let AF=0,AT=0;const adLock=()=>{const t=Date.now();if(t-AT>60000){AF=0;AT=t}return AF>=20};
 const ADMIN=process.env.ADMIN_PASS||'dev123',FILE=path.join(__dirname,'codes.json');
 let CODES={};try{CODES=JSON.parse(fs.readFileSync(FILE))}catch{}
 const VF=path.join(__dirname,'ver.json');let VER=[];try{VER=JSON.parse(fs.readFileSync(VF))}catch{}
@@ -26,8 +27,12 @@ wss.on('connection',ws=>{
    if(++ws.tries>15||!X)return r({ok:0});if(X.by.includes(uid))return r({ok:0,why:'used'});if(X.max&&X.used>=X.max)return r({ok:0,why:'full'});
    X.used++;X.by.push(uid);saveC();pushAdm();return r({ok:1,k:X.k,v:X.v})}
   if(m.t==='name'){ws.nick=String(m.name||'').trim().slice(0,14);return pushAdm()}
-  if(m.t==='adm'){if(++ws.atries>60||String(m.pass)!==ADMIN)return;
+  if(m.t==='adm'){if(++ws.atries>60||adLock()||String(m.pass)!==ADMIN){AF++;send(ws,{t:'admno'});return}
    ws.isAdm=true;
+   if(m.op==='ping'){send(ws,{t:'admok'});return pushAdm()}
+   if(m.op==='grant'){const nk=String(m.nick||'').trim().toLowerCase(),act=m.act==='take'?'take':'give',gem=Math.min(Math.max(Math.floor(n(m.gem)),0),10000000),skin=String(m.skin||'').slice(0,30),punch=String(m.punch||'').slice(0,30);
+    const T=nk?[...wss.clients].filter(w=>(w.nick||'').toLowerCase()===nk):[];
+    T.forEach(w=>send(w,{t:'grant',act,gem,skin,punch}));return send(ws,{t:'gres',ok:T.length?1:0,nick:String(m.nick||'').trim().slice(0,14),act})}
    const vn=String(m.name||'').trim().slice(0,14),vi=VER.findIndex(x=>x.toLowerCase()===vn.toLowerCase());
    if(m.op==='addver'){if(vn&&vi<0&&VER.length<300)VER.push(vn)}
    else if(m.op==='delver'){if(vi>=0)VER.splice(vi,1)}
@@ -50,4 +55,5 @@ wss.on('connection',ws=>{
  });
  ws.on('close',()=>{leave(ws);count();pushAdm()});
 });
+if(ADMIN==='dev123')console.log('ATENÇÃO: defina ADMIN_PASS no Render, a senha padrão dev123 é insegura');
 srv.listen(process.env.PORT||3000,()=>console.log('Bumble Dash online na porta '+(process.env.PORT||3000)));
