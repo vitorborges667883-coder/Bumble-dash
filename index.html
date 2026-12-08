@@ -72,7 +72,6 @@ input[type=text],input[type=number]{width:100%;box-sizing:border-box;padding:12p
 :root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 #toast{z-index:30}#modal{z-index:10;align-items:center}
 #rot{display:none;position:fixed;inset:0;z-index:99;background:#123a9e;color:#fff;align-items:center;justify-content:center;flex-direction:column;font:900 24px system-ui;text-align:center;gap:14px}
-@media(orientation:portrait){#rot{display:flex}}
 #scr{position:absolute;inset:0;pointer-events:none;z-index:5}
 #back{position:absolute;left:calc(12px + var(--sl));top:calc(10px + env(safe-area-inset-top,0px));width:64px;height:40px;padding:0;background:#ff3b30;box-shadow:0 4px 0 #a01810;font-size:26px;border-radius:10px}
 #stabs{position:absolute;left:calc(12px + var(--sl));top:calc(58px + env(safe-area-inset-top,0px));bottom:10px;width:78px;display:flex;flex-direction:column;gap:5px}
@@ -203,7 +202,7 @@ body.pbg{background:repeating-conic-gradient(from 8deg at 30% 55%,#ffffff1c 0 1.
  <div id="scr" class="hide"><button id="back" class="btn" onclick="closeScr()">⬅</button><div id="dcnt" class="hide">💎 <b id="dn"></b><button onclick="shopGo('dia')">+</button></div><div id="stabs"></div><div id="sbody"></div></div>
  <div id="modal" class="hide"><div class="card"><h2 id="mt"></h2><div id="mb"></div><button class="btn r" style="width:100%;margin-top:8px" onclick="closeM()">Fechar</button></div></div>
 </div>
-<div id="rot"><div style="font-size:70px">🔄</div>Gire o celular<br>na horizontal</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -545,7 +544,7 @@ function newMatch(sq){
 const G={x:0,y:0,z:10,vx:0,vy:0,vz:0,yaw:0,pitch:.45,face:0,dash:0,dcd:0,win:0,lj:0};
 const inp={x:0,y:0},keys={};let camT=null;
 function startGame(){
- closeM();cam.clearViewOffset();camT=null;mode='game';lobbyG.visible=false;gameG.visible=true;$('#lobby').classList.add('hide');$('#hud').classList.remove('hide');
+ goLandscape();closeM();cam.clearViewOffset();camT=null;mode='game';lobbyG.visible=false;gameG.visible=true;$('#lobby').classList.add('hide');$('#hud').classList.remove('hide');
  if(P)gameG.remove(P.root);P=makeBoxer(skinOf(S.equipped));P.root.add(makeTag());P.fx=mkFx(P.root);gameG.add(P.root);
  newMatch();
 
@@ -645,8 +644,8 @@ function netConnect(){let ws;try{ws=new WebSocket((location.protocol=='https:'?'
  ws.onmessage=e=>netMsg(JSON.parse(e.data));
  ws.onclose=()=>{if(NET.ws!==ws)return;const was=NET.on;NET.up=false;NET.n=0;updNet();netOff();if(was){backLobby();toast('Conexão perdida')}if(NET.r++<10)setTimeout(netConnect,3000)}}
 function openOnline(){openGroups()}
-function goOnline(){const r=(($('#rm')||{}).value||'').replace(/\D/g,'');if(r.length!=6){toast('O código tem 6 números');return}closeM();netRaw({t:'join',room:r,name:S.nick,skin:S.equipped})}
-function createRoom(){const mx=Math.min(Math.max(Math.floor(+$('#gmx').value)||32,1),32),mn=Math.min(Math.max(Math.floor(+$('#gmn').value)||1,1),mx);closeM();netRaw({t:'create',max:mx,min:mn,map:$('#gmap').value,name:S.nick,skin:S.equipped})}
+function goOnline(){goLandscape();const r=(($('#rm')||{}).value||'').replace(/\D/g,'');if(r.length!=6){toast('O código tem 6 números');return}closeM();netRaw({t:'join',room:r,name:S.nick,skin:S.equipped})}
+function createRoom(){goLandscape();const mx=Math.min(Math.max(Math.floor(+$('#gmx').value)||32,1),32);closeM();netRaw({t:'create',max:mx,min:1,map:$('#gmap').value,name:S.nick,skin:S.equipped})}
 function netOff(){if(NET.on)netRaw({t:'leave'});NET.on=false;NET.wait=false;drawRoom();for(const id in NET.gh)netDel(id)}
 function netAdd(m){if(NET.gh[m.id])return;const b=makeBoxer(skinOf(m.skin));b.root.add(makeTag(m.name));b.fx=mkFx(b.root);gameG.add(b.root);NET.gh[m.id]={P:b,x:0,y:0,z:12,f:0,st:'idle',first:1}}
 function netDel(id){const g=NET.gh[id];if(g)gameG.remove(g.P.root);delete NET.gh[id]}
@@ -906,13 +905,12 @@ function openGroups(){
  if(!NET.up){toast('Servidor offline. Abra pelo link do Render');return}
  openM('Grupos',`<div style="font-weight:800;margin-bottom:6px">Criar sala</div>
  <select id="gmap" style="${SEL}">${MAPS.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('')}</select>
- <div style="display:flex;gap:10px;margin-top:8px"><div style="flex:1"><div style="font-size:13px;font-weight:700">Máx. jogadores (1 a 32)</div><input type="number" id="gmx" min="1" max="32" value="32" inputmode="numeric"></div>
- <div style="flex:1"><div style="font-size:13px;font-weight:700">Mínimo pra começar</div><input type="number" id="gmn" min="1" max="32" value="1" inputmode="numeric"></div></div>
+ <div style="margin-top:8px"><div style="font-size:13px;font-weight:700">Máximo de jogadores (1 a 32)</div><input type="number" id="gmx" min="1" max="32" value="32" inputmode="numeric"></div>
  <button class="btn g" style="width:100%;margin:10px 0" onclick="createRoom()">CRIAR SALA</button>
  <div style="font-weight:800;margin:8px 0 6px">Entrar com código</div>
  <input type="text" id="rm" inputmode="numeric" maxlength="6" placeholder="000000">
  <button class="btn y" style="width:100%;margin-top:8px" onclick="goOnline()">ENTRAR</button>`)}
-addEventListener('pointerdown',()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}},{once:true});
+function goLandscape(){try{const d=document.documentElement,L=()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().then(L,L);else L()}catch(e){}}
 function openPause(){
  openM('Pausa',`<div style="font-weight:800;margin-bottom:6px">Sensibilidade da câmera: <span id="sv">${S.sens.toFixed(1)}</span></div>
  <input type="range" min="0.4" max="2.5" step="0.1" value="${S.sens}" style="width:100%" oninput="S.sens=+this.value;$('#sv').textContent=S.sens.toFixed(1);save()">

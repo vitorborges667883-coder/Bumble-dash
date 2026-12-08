@@ -50,7 +50,7 @@ wss.on('connection',ws=>{
    if(m.t==='create'){
     if(Object.keys(rooms).length>=500)return send(ws,{t:'full'});
     do code=String(Math.floor(Math.random()*1000000)).padStart(6,'0');while(rooms[code]);
-    const mx=Math.min(Math.max(Math.floor(n(m.max))||32,1),32),mn=Math.min(Math.max(Math.floor(n(m.min))||1,1),mx);
+    const mx=Math.min(Math.max(Math.floor(n(m.max))||32,1),32),mn=1;
     R=rooms[code]={code,seq:mk(),plats:[],ps:new Set(),max:mx,min:mn,map:MAPS.includes(m.map)?m.map:MAPS[0],started:false};
    }else{
     code=String(m.room||'').replace(/\D/g,'').slice(0,6);R=rooms[code];
