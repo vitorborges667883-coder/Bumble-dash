@@ -178,7 +178,7 @@ body.pbg{background:repeating-conic-gradient(from 8deg at 30% 55%,#ffffff1c 0 1.
   <div id="top2"><div class="pill" onclick="openShop('dia')">💎 <span id="ld"></span> ➕</div><button class="btn gear" onclick="openPause()">⚙️</button></div>
   <div id="side"><button onclick="openWheel()">🎡<br>ROLETA</button><button onclick="openShop()">🛒<br>LOJA</button><button onclick="openSkins()">🎽<br>SKINS</button><button class="on">▶<br>JOGAR</button></div>
   <div id="srv">Modo: Solo · Plataforma da Sorte</div>
-  <div id="rb"><button class="btn" onclick="openGroups()">GRUPO</button><button class="btn" onclick="openPromo()">🎁 CÓDIGO</button><button class="btn g" id="onb" onclick="openOnline()">🌐 ONLINE…</button><button class="btn y" onclick="startGame()">JOGAR</button></div>
+  <div id="rb"><button class="btn" onclick="openGroups()">GRUPO</button><button class="btn g" id="onb" onclick="openOnline()">🌐 ONLINE…</button><button class="btn y" onclick="startGame()">JOGAR</button></div>
  </div>
  <div id="hud" class="hide">
   <div id="top"><button class="btn" onclick="openPause()">⚙️</button><button class="btn" style="margin-left:10px" onclick="toggleDances()">💃</button></div>
@@ -597,26 +597,18 @@ function netSend(o){if(NET.on)netRaw(o)}
 function updNet(){const b=$('#onb');if(b)b.textContent=NET.up?'🌐 ONLINE · '+NET.n:'🌐 ONLINE…'}
 function netConnect(){let ws;try{ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host)}catch(e){return}
  NET.ws=ws;
- ws.onopen=()=>{NET.up=true;NET.r=0;updNet();if(S.admPass&&S.admCodes)netRaw({t:'adm',op:'sync',pass:S.admPass,list:S.admCodes})};
+ ws.onopen=()=>{NET.up=true;NET.r=0;updNet();if(S.dev&&S.codes)netRaw({t:'adm',op:'sync',pass:'dev123',list:Object.entries(S.codes).map(([c,k])=>({c,k:k.t,v:k.v,max:k.max}))})};
  ws.onmessage=e=>netMsg(JSON.parse(e.data));
  ws.onclose=()=>{if(NET.ws!==ws)return;const was=NET.on;NET.up=false;NET.n=0;updNet();netOff();if(was){backLobby();toast('Conexão perdida')}if(NET.r++<10)setTimeout(netConnect,3000)}}
 function openOnline(){if(!NET.up){toast('Servidor offline. Abra pelo link do Render');return}openM('🌐 Jogar online','<input type="text" id="rm" maxlength="12" placeholder="Código da sala (ex: AMIGOS)"><button class="btn g" style="width:100%;margin:8px 0" onclick="goOnline()">Entrar na sala</button><div style="font-size:13px">Seus amigos entram com o mesmo código.</div>')}
 function goOnline(){const r=($('#rm').value||'').trim().toUpperCase();if(!r){toast('Digite o código da sala');return}closeM();netRaw({t:'join',room:r,name:S.nick,skin:S.equipped})}
-function openPromo(){openM('🎁 Código promocional','<input type="text" id="pc" maxlength="20" placeholder="Digite o código"><button class="btn g" style="width:100%;margin:8px 0" onclick="redeem()">Resgatar</button><div style="text-align:center"><a href="#" onclick="openDev();return false" style="font-size:12px;color:#fff9">🛠 Dev</a></div>')}
-function redeem(){const c=($('#pc').value||'').trim().toUpperCase();if(!c)return;S.redeemed=S.redeemed||[];if(S.redeemed.includes(c)){toast('Você já usou esse código');return}if(!NET.up){toast('Sem conexão com o servidor');return}S.uid=S.uid||Math.random().toString(36).slice(2)+Date.now().toString(36);save();netRaw({t:'promo',code:c,uid:S.uid})}
-function openDev(){if(!NET.up){toast('Sem conexão com o servidor');return}openM('🛠 Painel DEV','<input type="text" id="dp" placeholder="Senha de dev"><button class="btn g" style="width:100%;margin:8px 0" onclick="devLogin()">Entrar</button>')}
-function devLogin(){const v=($('#dp').value||'').trim();if(!v)return;NET.pw=v;netRaw({t:'adm',op:'list',pass:v})}
-function devAdd(){const c=($('#dc').value||'').trim().toUpperCase()||Math.random().toString(36).slice(2,8).toUpperCase();netRaw({t:'adm',op:'add',pass:NET.pw,code:c,dia:+$('#dd').value||0,max:+$('#dm').value||0})}
-function devDel(c){netRaw({t:'adm',op:'del',pass:NET.pw,code:c})}
-function devUI(cs){openM('🛠 Painel DEV','<input type="text" id="dc" maxlength="20" placeholder="Código (vazio = aleatório)"><input type="text" inputmode="numeric" id="dd" placeholder="Diamantes" value="50"><input type="text" inputmode="numeric" id="dm" placeholder="Usos máx (0 = ilimitado)" value="0"><button class="btn g" style="width:100%;margin:8px 0" onclick="devAdd()">Criar código</button><div style="max-height:30vh;overflow:auto;font-size:14px">'+(cs.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0"><b>'+x.c+'</b><span>💎'+x.d+' · '+x.u+'/'+(x.m||'∞')+'</span><button class="btn r" style="padding:4px 10px" onclick="devDel(\''+x.c+'\')">✕</button></div>').join('')||'Nenhum código ainda')+'</div>')}
 function netOff(){if(NET.on)netRaw({t:'leave'});NET.on=false;for(const id in NET.gh)netDel(id)}
 function netAdd(m){if(NET.gh[m.id])return;const b=makeBoxer(skinOf(m.skin));b.root.add(makeTag(m.name));gameG.add(b.root);NET.gh[m.id]={P:b,x:0,y:0,z:12,f:0,st:'idle',first:1}}
 function netDel(id){const g=NET.gh[id];if(g)gameG.remove(g.P.root);delete NET.gh[id]}
 function netPlat(m){const p=plats.find(q=>q.row==m.row&&q.col==m.col);if(p&&p.st=='idle'){if(m.ok){p.st='ok';p.m.material.color.setHex(0x2ecc71)}else{p.st='fall';p.t=.35}}}
 function netMsg(m){
  if(m.t=='cnt'){NET.n=m.n;updNet()}
- else if(m.t=='promo'){if(m.ok){S.redeemed=(S.redeemed||[]).concat(m.code);S.dia+=m.dia;S.got+=m.dia;save();refreshHud();closeM();toast('Código válido! +'+m.dia+' diamantes 💎')}else toast(m.why=='used'?'Você já usou esse código':m.why=='full'?'Código esgotado':'Código inválido')}
- else if(m.t=='adm'){if(!m.ok){if(m.op!='sync')toast('Senha errada');return}S.admPass=NET.pw||S.admPass;S.admCodes=m.codes;save();if(m.op!='sync'){devUI(m.codes);if(m.op=='add')toast('Código criado: '+m.code)}}
+ else if(m.t=='promo'){const el=$('#pcode');if(m.ok){S.redeemed=(S.redeemed||[]).concat(m.code);if(m.k=='gem'){S.dia+=m.v;S.got=(S.got||0)+m.v;toast('💎 +'+fmt(m.v)+' diamantes!')}else{if(!S.owned.includes(m.v))S.owned.push(m.v);S.equipped=m.v;setLobbySkin();toast('🎉 Skin '+skinOf(m.v).name+' desbloqueada e equipada!')}save();refreshHud();if(el)el.value=''}else toast(m.why=='used'?'Você já usou esse código':m.why=='full'?'Código esgotado':'Código inválido')}
  else if(m.t=='hi'){startGame();NET.on=true;newMatch(m.seq);m.plats.forEach(netPlat);m.players.forEach(netAdd);toast('Sala '+m.room+' · '+(m.players.length+1)+' jogador(es)')}
  else if(m.t=='full')toast('Sala cheia')
  else if(m.t=='add')netAdd(m);
@@ -810,7 +802,7 @@ function redeem(){const el=$('#pcode');const c=(el.value||'').trim().toUpperCase
  const cu=S.codes&&S.codes[c];if(cu){const mx=cu.max||1,us=cu.used||0;if(us>=mx){toast('Esse código esgotou (acabaram os usos)');el.value='';return}
   if(cu.t==='gem'){cu.used=us+1;S.dia+=cu.v;save();refreshHud();el.value='';toast('💎 +'+fmt(cu.v)+' diamantes!');return}
   if(cu.t==='skin'){if(S.owned.includes(cu.v)){toast('Você já tem essa skin');el.value='';return}cu.used=us+1;S.owned.push(cu.v);S.equipped=cu.v;save();setLobbySkin();refreshHud();el.value='';toast('🎉 Skin '+skinOf(cu.v).name+' desbloqueada e equipada!');return}}
- const id=PROMOS[c];if(!id){toast('Código inválido');return}
+ const id=PROMOS[c];if(!id){if(S.redeemed&&S.redeemed.includes(c)){toast('Você já usou esse código');return}if(NET.up){S.uid=S.uid||Math.random().toString(36).slice(2)+Date.now().toString(36);save();netRaw({t:'promo',code:c,uid:S.uid})}else toast('Código inválido (sem conexão com o servidor)');return}
  if(S.owned.includes(id)){toast('Você já resgatou este código');el.value='';return}
  S.owned.push(id);S.equipped=id;save();setLobbySkin();refreshHud();el.value='';toast('🎉 Skin '+skinOf(id).name+' desbloqueada e equipada!')}
 const SANTA_PRICE=1500;
@@ -880,8 +872,8 @@ function createCode(){const n=($('#dcn').value||'').trim().toUpperCase();if(!/^[
  S.codes=S.codes||{};if(S.codes[n]){devMsg('Já existe um código com esse nome');return}
  const mx=$('#dcu').value===''?1:Math.floor(+$('#dcu').value);if(!(mx>=1&&mx<=9999)){devMsg('Usos: de 1 a 9999');return}
  if($('#dct').value==='gem'){const v=Math.floor(+$('#dcg').value);if(!(v>=1&&v<=1000000)){devMsg('Diamantes: de 1 a 1.000.000');return}S.codes[n]={t:'gem',v,max:mx,used:0}}else S.codes[n]={t:'skin',v:$('#dcs').value,max:mx,used:0};
- save();toast('Código '+n+' criado com '+mx+(mx>1?' usos':' uso')+'!');openDev()}
-function delCode(n){if(S.codes)delete S.codes[n];save();openDev()}
+ netRaw({t:'adm',op:'add',pass:'dev123',code:n,k:S.codes[n].t,v:S.codes[n].v,max:mx});save();toast('Código '+n+' criado com '+mx+(mx>1?' usos':' uso')+'!');openDev()}
+function delCode(n){if(S.codes)delete S.codes[n];netRaw({t:'adm',op:'del',pass:'dev123',code:n});save();openDev()}
 function addVer(nm){const v=(nm||$('#dvn').value||'').trim();if(v.length<3){devMsg('Mínimo de 3 letras');return}
  const f=knownNames().find(k=>k.toLowerCase()===v.toLowerCase());if(!f){devMsg('Jogador não encontrado');return}
  S.ver=S.ver||[];if(isVer(f)){devMsg('Esse nome já é verificado');return}S.ver.push(f);save();refreshHud();toast('✔ '+f+' verificado!');openDev()}
