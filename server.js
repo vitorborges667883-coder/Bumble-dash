@@ -40,10 +40,11 @@ wss.on('connection',ws=>{
    const code=String(m.room||'').slice(0,12).toUpperCase(),R=rooms[code]||(rooms[code]={seq:mk(),plats:[],ps:new Set()});
    if(R.ps.size>=12)return send(ws,{t:'full'});
    ws.R=R;ws.info={id:ws.id,name:String(m.name||'Jogador').slice(0,14),skin:String(m.skin||'classic')};
-   send(ws,{t:'hi',room:code,seq:R.seq,plats:R.plats,players:[...R.ps].map(w=>w.info)});
+   send(ws,{t:'hi',me:ws.id,room:code,seq:R.seq,plats:R.plats,players:[...R.ps].map(w=>w.info)});
    all(R,{t:'add',...ws.info},ws);R.ps.add(ws);
   }else if(ws.R){const R=ws.R;
-   if(m.t==='s')all(R,{t:'s',id:ws.info.id,x:n(m.x),y:n(m.y),z:n(m.z),f:n(m.f),st:String(m.st).slice(0,8)},ws);
+   if(m.t==='s')all(R,{t:'s',id:ws.info.id,x:n(m.x),y:n(m.y),z:n(m.z),f:n(m.f),st:String(m.st).slice(0,8),pu:m.pu?1:0},ws);
+   else if(m.t==='hit'){const now=Date.now();if(now-(ws.lh||0)<400)return;ws.lh=now;const T=[...R.ps].find(w=>w.id===n(m.to));if(T&&T!==ws)R.ps.forEach(w=>send(w,{t:'hit',from:ws.id,to:T.id}))}
    else if(m.t==='p'){const o={t:'p',row:n(m.row),col:n(m.col),ok:m.ok?1:0};R.plats.push(o);all(R,o,ws)}
    else if(m.t==='new'){R.seq=mk();R.plats=[];all(R,{t:'seq',seq:R.seq})}}
  });
