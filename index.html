@@ -178,7 +178,7 @@ body.pbg{background:repeating-conic-gradient(from 8deg at 30% 55%,#ffffff1c 0 1.
   <div id="top2"><div class="pill" onclick="openShop('dia')">💎 <span id="ld"></span> ➕</div><button class="btn gear" onclick="openPause()">⚙️</button></div>
   <div id="side"><button onclick="openWheel()">🎡<br>ROLETA</button><button onclick="openShop()">🛒<br>LOJA</button><button onclick="openSkins()">🎽<br>SKINS</button><button class="on">▶<br>JOGAR</button></div>
   <div id="srv">Modo: Solo · Plataforma da Sorte</div>
-  <div id="rb"><button class="btn" onclick="openGroups()">GRUPO</button><button class="btn g" onclick="openOnline()">🌐 ONLINE</button><button class="btn y" onclick="startGame()">JOGAR</button></div>
+  <div id="rb"><button class="btn" onclick="openGroups()">GRUPO</button><button class="btn" onclick="openPromo()">🎁 CÓDIGO</button><button class="btn g" id="onb" onclick="openOnline()">🌐 ONLINE…</button><button class="btn y" onclick="startGame()">JOGAR</button></div>
  </div>
  <div id="hud" class="hide">
   <div id="top"><button class="btn" onclick="openPause()">⚙️</button><button class="btn" style="margin-left:10px" onclick="toggleDances()">💃</button></div>
@@ -591,29 +591,40 @@ addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.t
  keys[k]=true});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 // ---------- Online ----------
-const NET={ws:null,on:false,gh:{},t:0};
-function netSend(o){if(NET.on&&NET.ws&&NET.ws.readyState==1)NET.ws.send(JSON.stringify(o))}
-function openOnline(){openM('🌐 Jogar online','<input type="text" id="rm" maxlength="12" placeholder="Código da sala (ex: AMIGOS)"><button class="btn g" style="width:100%;margin:8px 0" onclick="goOnline()">Entrar na sala</button><div style="font-size:13px">Seus amigos entram com o mesmo código.</div>')}
-function goOnline(){const r=($('#rm').value||'').trim().toUpperCase();if(!r){toast('Digite o código da sala');return}
- closeM();toast('Conectando...');let ws;
- try{ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host)}catch(e){toast('Online só funciona no link do servidor');return}
+const NET={ws:null,on:false,up:false,n:0,r:0,gh:{},t:0};
+function netRaw(o){if(NET.ws&&NET.ws.readyState==1)NET.ws.send(JSON.stringify(o))}
+function netSend(o){if(NET.on)netRaw(o)}
+function updNet(){const b=$('#onb');if(b)b.textContent=NET.up?'🌐 ONLINE · '+NET.n:'🌐 ONLINE…'}
+function netConnect(){let ws;try{ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host)}catch(e){return}
  NET.ws=ws;
- ws.onopen=()=>ws.send(JSON.stringify({t:'join',room:r,name:S.nick,skin:S.equipped}));
+ ws.onopen=()=>{NET.up=true;NET.r=0;updNet();if(S.admPass&&S.admCodes)netRaw({t:'adm',op:'sync',pass:S.admPass,list:S.admCodes})};
  ws.onmessage=e=>netMsg(JSON.parse(e.data));
- ws.onerror=()=>toast('Online só funciona no link do servidor');
- ws.onclose=()=>{if(NET.ws===ws){const was=NET.on;netOff();if(was){backLobby();toast('Conexão perdida')}}}}
-function netOff(){const w=NET.ws;NET.ws=null;NET.on=false;if(w)try{w.close()}catch(e){}for(const id in NET.gh)netDel(id)}
+ ws.onclose=()=>{if(NET.ws!==ws)return;const was=NET.on;NET.up=false;NET.n=0;updNet();netOff();if(was){backLobby();toast('Conexão perdida')}if(NET.r++<10)setTimeout(netConnect,3000)}}
+function openOnline(){if(!NET.up){toast('Servidor offline. Abra pelo link do Render');return}openM('🌐 Jogar online','<input type="text" id="rm" maxlength="12" placeholder="Código da sala (ex: AMIGOS)"><button class="btn g" style="width:100%;margin:8px 0" onclick="goOnline()">Entrar na sala</button><div style="font-size:13px">Seus amigos entram com o mesmo código.</div>')}
+function goOnline(){const r=($('#rm').value||'').trim().toUpperCase();if(!r){toast('Digite o código da sala');return}closeM();netRaw({t:'join',room:r,name:S.nick,skin:S.equipped})}
+function openPromo(){openM('🎁 Código promocional','<input type="text" id="pc" maxlength="20" placeholder="Digite o código"><button class="btn g" style="width:100%;margin:8px 0" onclick="redeem()">Resgatar</button><div style="text-align:center"><a href="#" onclick="openDev();return false" style="font-size:12px;color:#fff9">🛠 Dev</a></div>')}
+function redeem(){const c=($('#pc').value||'').trim().toUpperCase();if(!c)return;S.redeemed=S.redeemed||[];if(S.redeemed.includes(c)){toast('Você já usou esse código');return}if(!NET.up){toast('Sem conexão com o servidor');return}S.uid=S.uid||Math.random().toString(36).slice(2)+Date.now().toString(36);save();netRaw({t:'promo',code:c,uid:S.uid})}
+function openDev(){if(!NET.up){toast('Sem conexão com o servidor');return}openM('🛠 Painel DEV','<input type="text" id="dp" placeholder="Senha de dev"><button class="btn g" style="width:100%;margin:8px 0" onclick="devLogin()">Entrar</button>')}
+function devLogin(){const v=($('#dp').value||'').trim();if(!v)return;NET.pw=v;netRaw({t:'adm',op:'list',pass:v})}
+function devAdd(){const c=($('#dc').value||'').trim().toUpperCase()||Math.random().toString(36).slice(2,8).toUpperCase();netRaw({t:'adm',op:'add',pass:NET.pw,code:c,dia:+$('#dd').value||0,max:+$('#dm').value||0})}
+function devDel(c){netRaw({t:'adm',op:'del',pass:NET.pw,code:c})}
+function devUI(cs){openM('🛠 Painel DEV','<input type="text" id="dc" maxlength="20" placeholder="Código (vazio = aleatório)"><input type="text" inputmode="numeric" id="dd" placeholder="Diamantes" value="50"><input type="text" inputmode="numeric" id="dm" placeholder="Usos máx (0 = ilimitado)" value="0"><button class="btn g" style="width:100%;margin:8px 0" onclick="devAdd()">Criar código</button><div style="max-height:30vh;overflow:auto;font-size:14px">'+(cs.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0"><b>'+x.c+'</b><span>💎'+x.d+' · '+x.u+'/'+(x.m||'∞')+'</span><button class="btn r" style="padding:4px 10px" onclick="devDel(\''+x.c+'\')">✕</button></div>').join('')||'Nenhum código ainda')+'</div>')}
+function netOff(){if(NET.on)netRaw({t:'leave'});NET.on=false;for(const id in NET.gh)netDel(id)}
 function netAdd(m){if(NET.gh[m.id])return;const b=makeBoxer(skinOf(m.skin));b.root.add(makeTag(m.name));gameG.add(b.root);NET.gh[m.id]={P:b,x:0,y:0,z:12,f:0,st:'idle',first:1}}
 function netDel(id){const g=NET.gh[id];if(g)gameG.remove(g.P.root);delete NET.gh[id]}
 function netPlat(m){const p=plats.find(q=>q.row==m.row&&q.col==m.col);if(p&&p.st=='idle'){if(m.ok){p.st='ok';p.m.material.color.setHex(0x2ecc71)}else{p.st='fall';p.t=.35}}}
 function netMsg(m){
- if(m.t=='hi'){startGame();NET.on=true;newMatch(m.seq);m.plats.forEach(netPlat);m.players.forEach(netAdd);toast('Sala '+m.room+' · '+(m.players.length+1)+' jogador(es)')}
- else if(m.t=='full'){netOff();toast('Sala cheia')}
+ if(m.t=='cnt'){NET.n=m.n;updNet()}
+ else if(m.t=='promo'){if(m.ok){S.redeemed=(S.redeemed||[]).concat(m.code);S.dia+=m.dia;S.got+=m.dia;save();refreshHud();closeM();toast('Código válido! +'+m.dia+' diamantes 💎')}else toast(m.why=='used'?'Você já usou esse código':m.why=='full'?'Código esgotado':'Código inválido')}
+ else if(m.t=='adm'){if(!m.ok){if(m.op!='sync')toast('Senha errada');return}S.admPass=NET.pw||S.admPass;S.admCodes=m.codes;save();if(m.op!='sync'){devUI(m.codes);if(m.op=='add')toast('Código criado: '+m.code)}}
+ else if(m.t=='hi'){startGame();NET.on=true;newMatch(m.seq);m.plats.forEach(netPlat);m.players.forEach(netAdd);toast('Sala '+m.room+' · '+(m.players.length+1)+' jogador(es)')}
+ else if(m.t=='full')toast('Sala cheia')
  else if(m.t=='add')netAdd(m);
  else if(m.t=='del')netDel(m.id);
  else if(m.t=='s'){const g=NET.gh[m.id];if(g){g.x=m.x;g.y=m.y;g.z=m.z;g.f=m.f;g.st=m.st}}
  else if(m.t=='p')netPlat(m);
  else if(m.t=='seq'){newMatch(m.seq);closeM()}}
+netConnect();
 // ---------- Dash ----------
 function pressDash(){if(mode!='game'||!$('#modal').classList.contains('hide'))return;doDash()}
 $('#dsb').addEventListener('pointerdown',e=>{e.preventDefault();pressDash()});
