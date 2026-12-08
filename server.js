@@ -1,5 +1,6 @@
 const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws');
 const n=v=>Number(v)||0;
+const MAPS=['plataforma'];// ids dos mapas existentes (precisam existir também no index.html)
 // Código que libera o painel DEV: o jogador digita ele no campo de CÓDIGO PROMOCIONAL. Padrão: STU10.
 // Para trocar, crie a variável ADMIN_PASS no Render (Environment). O código NÃO fica escrito no index.html.
 let AF=0,AT=0;const adLock=()=>{const t=Date.now();if(t-AT>60000){AF=0;AT=t}return AF>=20};
@@ -19,7 +20,8 @@ const admins=()=>[...wss.clients].filter(w=>w.isAdm);
 const names=()=>[...new Set([...wss.clients].map(w=>w.nick).filter(Boolean))];
 const pushAdm=()=>{const u={};for(const c in CODES)u[c]=CODES[c].used;admins().forEach(w=>{send(w,{t:'stat',u});send(w,{t:'who',names:names()})})};
 const pushVer=()=>wss.clients.forEach(w=>send(w,{t:'ver',list:VER}));
-function leave(ws){const R=ws.R;if(!R)return;ws.R=null;R.ps.delete(ws);all(R,{t:'del',id:ws.info.id});if(!R.ps.size)for(const k in rooms)if(rooms[k]===R)delete rooms[k]}
+const roomInfo=R=>all(R,{t:'room',code:R.code,n:R.ps.size,max:R.max,min:R.min,started:R.started});
+function leave(ws){const R=ws.R;if(!R)return;ws.R=null;R.ps.delete(ws);all(R,{t:'del',id:ws.info.id});if(!R.ps.size){for(const k in rooms)if(rooms[k]===R)delete rooms[k]}else roomInfo(R)}
 wss.on('connection',ws=>{
  ws.tries=0;ws.atries=0;ws.id=nid++;count();send(ws,{t:'ver',list:VER});
  ws.on('message',d=>{let m;try{m=JSON.parse(d)}catch{return}
@@ -43,12 +45,22 @@ wss.on('connection',ws=>{
    else if(m.op==='sync')(Array.isArray(m.list)?m.list.slice(0,500):[]).forEach(x=>{const c=cl(x&&x.c);if(c&&!CODES[c])CODES[c]=mkc(x.k,x.v,x.max)}),(Array.isArray(m.ver)?m.ver.slice(0,300):[]).forEach(x=>{x=String(x).trim().slice(0,14);if(x&&!VER.some(y=>y.toLowerCase()===x.toLowerCase())&&VER.length<300)VER.push(x)});
    saveC();pushVer();return pushAdm()}
   if(m.t==='leave')return leave(ws);
-  if(m.t==='join'&&!ws.R){
-   const code=String(m.room||'').slice(0,12).toUpperCase(),R=rooms[code]||(rooms[code]={seq:mk(),plats:[],ps:new Set()});
-   if(R.ps.size>=12)return send(ws,{t:'full'});
+  if((m.t==='join'||m.t==='create')&&!ws.R){
+   let code,R;
+   if(m.t==='create'){
+    if(Object.keys(rooms).length>=500)return send(ws,{t:'full'});
+    do code=String(Math.floor(Math.random()*1000000)).padStart(6,'0');while(rooms[code]);
+    const mx=Math.min(Math.max(Math.floor(n(m.max))||32,1),32),mn=Math.min(Math.max(Math.floor(n(m.min))||1,1),mx);
+    R=rooms[code]={code,seq:mk(),plats:[],ps:new Set(),max:mx,min:mn,map:MAPS.includes(m.map)?m.map:MAPS[0],started:false};
+   }else{
+    code=String(m.room||'').replace(/\D/g,'').slice(0,6);R=rooms[code];
+    if(!R)return send(ws,{t:'noroom'});
+   }
+   if(R.ps.size>=R.max)return send(ws,{t:'full'});
    ws.R=R;ws.info={id:ws.id,name:String(m.name||'Jogador').slice(0,14),skin:String(m.skin||'classic')};
-   send(ws,{t:'hi',me:ws.id,room:code,seq:R.seq,plats:R.plats,players:[...R.ps].map(w=>w.info)});
-   all(R,{t:'add',...ws.info},ws);R.ps.add(ws);
+   if(!R.started&&R.ps.size+1>=R.min)R.started=true;
+   send(ws,{t:'hi',me:ws.id,room:code,seq:R.seq,plats:R.plats,players:[...R.ps].map(w=>w.info),max:R.max,min:R.min,map:R.map,started:R.started});
+   all(R,{t:'add',...ws.info},ws);R.ps.add(ws);roomInfo(R);
   }else if(ws.R){const R=ws.R;
    if(m.t==='s')all(R,{t:'s',id:ws.info.id,x:n(m.x),y:n(m.y),z:n(m.z),f:n(m.f),st:String(m.st).slice(0,8),pu:m.pu?1:0,pk:String(m.pk||'').slice(0,12)},ws);
    else if(m.t==='hit'){const now=Date.now();if(now-(ws.lh||0)<400)return;ws.lh=now;const T=[...R.ps].find(w=>w.id===n(m.to));if(T&&T!==ws)R.ps.forEach(w=>send(w,{t:'hit',from:ws.id,to:T.id}))}
