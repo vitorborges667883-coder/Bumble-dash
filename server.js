@@ -1,6 +1,6 @@
 const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws');
 const n=v=>Number(v)||0;
-const MAPS=['plataforma'];// ids dos mapas existentes (precisam existir também no index.html)
+const MAPS=['plataforma','laserrun'];// ids dos mapas existentes (precisam existir também no index.html)
 // Código que libera o painel DEV: o jogador digita ele no campo de CÓDIGO PROMOCIONAL. Padrão: STU10.
 // Para trocar, crie a variável ADMIN_PASS no Render (Environment). O código NÃO fica escrito no index.html.
 let AF=0,AT=0;const adLock=()=>{const t=Date.now();if(t-AT>60000){AF=0;AT=t}return AF>=20};
