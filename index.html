@@ -597,7 +597,7 @@ function netSend(o){if(NET.on)netRaw(o)}
 function updNet(){const b=$('#onb');if(b)b.textContent=NET.up?'🌐 ONLINE · '+NET.n:'🌐 ONLINE…'}
 function netConnect(){let ws;try{ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host)}catch(e){return}
  NET.ws=ws;
- ws.onopen=()=>{NET.up=true;NET.r=0;updNet();if(S.dev&&S.codes)netRaw({t:'adm',op:'sync',pass:'dev123',list:Object.entries(S.codes).map(([c,k])=>({c,k:k.t,v:k.v,max:k.max}))})};
+ ws.onopen=()=>{NET.up=true;NET.r=0;updNet();netRaw({t:'name',name:S.nick});if(S.dev)netRaw({t:'adm',op:'sync',pass:'dev123',list:Object.entries(S.codes||{}).map(([c,k])=>({c,k:k.t,v:k.v,max:k.max})),ver:S.ver||[]})};
  ws.onmessage=e=>netMsg(JSON.parse(e.data));
  ws.onclose=()=>{if(NET.ws!==ws)return;const was=NET.on;NET.up=false;NET.n=0;updNet();netOff();if(was){backLobby();toast('Conexão perdida')}if(NET.r++<10)setTimeout(netConnect,3000)}}
 function openOnline(){if(!NET.up){toast('Servidor offline. Abra pelo link do Render');return}openM('🌐 Jogar online','<input type="text" id="rm" maxlength="12" placeholder="Código da sala (ex: AMIGOS)"><button class="btn g" style="width:100%;margin:8px 0" onclick="goOnline()">Entrar na sala</button><div style="font-size:13px">Seus amigos entram com o mesmo código.</div>')}
@@ -609,6 +609,9 @@ function netPlat(m){const p=plats.find(q=>q.row==m.row&&q.col==m.col);if(p&&p.st
 function netMsg(m){
  if(m.t=='cnt'){NET.n=m.n;updNet()}
  else if(m.t=='promo'){const el=$('#pcode');if(m.ok){S.redeemed=(S.redeemed||[]).concat(m.code);if(m.k=='gem'){S.dia+=m.v;S.got=(S.got||0)+m.v;toast('💎 +'+fmt(m.v)+' diamantes!')}else{if(!S.owned.includes(m.v))S.owned.push(m.v);S.equipped=m.v;setLobbySkin();toast('🎉 Skin '+skinOf(m.v).name+' desbloqueada e equipada!')}save();refreshHud();if(el)el.value=''}else toast(m.why=='used'?'Você já usou esse código':m.why=='full'?'Código esgotado':'Código inválido')}
+ else if(m.t=='ver'){NET.ver=m.list;refreshHud()}
+ else if(m.t=='who'){NET.names=m.names}
+ else if(m.t=='stat'){let ch=0;for(const c in m.u)if(S.codes&&S.codes[c]&&S.codes[c].used!==m.u[c]){S.codes[c].used=m.u[c];ch=1}if(ch){save();if($('#dcn'))openDev()}}
  else if(m.t=='hi'){startGame();NET.on=true;newMatch(m.seq);m.plats.forEach(netPlat);m.players.forEach(netAdd);toast('Sala '+m.room+' · '+(m.players.length+1)+' jogador(es)')}
  else if(m.t=='full')toast('Sala cheia')
  else if(m.t=='add')netAdd(m);
@@ -831,7 +834,7 @@ function profileHtml(){const lv=1+S.wins+Math.floor(S.games/3),pr=(S.games%3)/3*
  <div class="row"><span>Quedas</span><span>${S.falls}</span></div></div>`}
 function openProfile(){showScr('profile');lobbyRot=.3;$('#dcnt').classList.add('hide');$('#stabs').innerHTML='';$('#sbody').className='sk';$('#sbody').innerHTML=profileHtml()}
 function editNick(){openM('Alterar nickname',`<input type="text" id="nk" maxlength="14" value="${esc(S.nick)}"><button class="btn g" style="width:100%;margin:8px 0" onclick="setNick()">Salvar</button>`)}
-function setNick(){const v=$('#nk').value.trim();if(v.length<3){toast('Mínimo de 3 letras');return}if(S.nick!==v)S.seen=Array.from(new Set((S.seen||[]).concat(S.nick)));S.nick=v;save();refreshHud();closeM();if(scrModel=='profile')$('#sbody').innerHTML=profileHtml();toast('Nickname alterado!')}
+function setNick(){const v=$('#nk').value.trim();if(v.length<3){toast('Mínimo de 3 letras');return}if(S.nick!==v)S.seen=Array.from(new Set((S.seen||[]).concat(S.nick)));S.nick=v;netRaw({t:'name',name:v});save();refreshHud();closeM();if(scrModel=='profile')$('#sbody').innerHTML=profileHtml();toast('Nickname alterado!')}
 function openGroups(){
  openM('Grupos',`<div class="note">🔒 Disponível na Fase 3. Salas por código precisam de um servidor online, então nenhum código falso é gerado agora.</div>
  <div style="display:flex;gap:10px"><div style="flex:1"><button class="btn off" style="width:100%;height:90px" onclick="toast('Disponível na Fase 3')">Criar sala</button></div>
@@ -845,7 +848,7 @@ function openPause(){
  ${mode=='game'?`<button class="btn" style="width:100%;margin-top:12px" onclick="closeM();G.win=3">🏆 Testar animação de vitória</button><button class="btn y" style="width:100%;margin-top:10px;font-size:18px" onclick="backLobby()">Voltar ao lobby</button>`:''}`)}
 
 // ---------- DEV / verificados ----------
-function isVer(n){const x=String(n).trim().toLowerCase();return (S.ver||[]).some(v=>v.toLowerCase()===x)}
+function isVer(n){const x=String(n).trim().toLowerCase();return (S.ver||[]).concat(NET.ver||[]).some(v=>v.toLowerCase()===x)}
 function nameH(n){return esc(n)+(isVer(n)?'<span class="vf" title="Verificado">✔</span>':'')}
 const RW='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #fff2;font-weight:800;font-size:14px',SEL='width:100%;margin-top:6px;padding:9px;border-radius:8px;border:0;font:700 15px system-ui';
 function openDev(){const codes=Object.entries(S.codes||{});
@@ -865,7 +868,7 @@ function openDev(){const codes=Object.entries(S.codes||{});
  <div style="display:flex;gap:8px;margin:8px 0"><button class="btn g" style="flex:1" onclick="addVer()">Verificar</button><button class="btn" style="flex:1" onclick="addVer(S.nick)">Meu nome</button></div>
  ${(S.ver||[]).length?S.ver.map((v,i)=>`<div style="${RW}"><span>${nameH(v)}</span><button class="pen" onclick="delVer(${i})">🗑</button></div>`).join(''):'<div style="opacity:.7;font-size:13px">Nenhum nome verificado ainda.</div>'}
  </div>`)}
-function knownNames(){return Array.from(new Set([S.nick].concat(S.seen||[])))}
+function knownNames(){return Array.from(new Set([S.nick].concat(S.seen||[],NET.names||[])))}
 function devMsg(m){toast(m);const e=$('#dvm');if(e)e.textContent=m}
 function createCode(){const n=($('#dcn').value||'').trim().toUpperCase();if(!/^[A-Z0-9]{3,16}$/.test(n)){devMsg('Nome do código: 3 a 16 letras ou números');return}
  if(n==='ADM'||PROMOS[n]){devMsg('Esse nome é reservado');return}
@@ -876,8 +879,8 @@ function createCode(){const n=($('#dcn').value||'').trim().toUpperCase();if(!/^[
 function delCode(n){if(S.codes)delete S.codes[n];netRaw({t:'adm',op:'del',pass:'dev123',code:n});save();openDev()}
 function addVer(nm){const v=(nm||$('#dvn').value||'').trim();if(v.length<3){devMsg('Mínimo de 3 letras');return}
  const f=knownNames().find(k=>k.toLowerCase()===v.toLowerCase());if(!f){devMsg('Jogador não encontrado');return}
- S.ver=S.ver||[];if(isVer(f)){devMsg('Esse nome já é verificado');return}S.ver.push(f);save();refreshHud();toast('✔ '+f+' verificado!');openDev()}
-function delVer(i){(S.ver||[]).splice(i,1);save();refreshHud();openDev()}
+ S.ver=S.ver||[];if(isVer(f)){devMsg('Esse nome já é verificado');return}S.ver.push(f);netRaw({t:'adm',op:'addver',pass:'dev123',name:f});save();refreshHud();toast('✔ '+f+' verificado!');openDev()}
+function delVer(i){netRaw({t:'adm',op:'delver',pass:'dev123',name:(S.ver||[])[i]});(S.ver||[]).splice(i,1);save();refreshHud();openDev()}
 // nick em cima do personagem na partida
 function makeTag(n0){const k=document.createElement('canvas');k.width=512;k.height=128;const x=k.getContext('2d'),nm=n0||S.nick,ver=isVer(nm);
  x.font='900 54px system-ui,Arial';const w=Math.min(480,x.measureText(nm).width+(ver?90:48));const l=(512-w)/2;
