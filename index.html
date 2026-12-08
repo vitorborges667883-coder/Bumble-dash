@@ -39,7 +39,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:radial-gradient(ellips
 #gt .gs{display:inline-block;margin-top:10px;padding:2px 14px;border-radius:20px;background:linear-gradient(#1faa4d,#0e7a34);border:2px solid #ffd23f;font:400 clamp(11px,2.6vh,16px) 'Lilita One',system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #0a4a20;box-shadow:0 3px 0 #08381a}
 @keyframes tw{from{opacity:.5;transform:scale(.88)}to{opacity:1;transform:scale(1.08)}}
 #dsb{position:absolute;right:calc(26px + 104px + 14px);bottom:calc(40px + env(safe-area-inset-bottom,0px));width:76px;height:76px;border-radius:50%;background:#3b6cff;border:4px solid #fff;font:900 15px system-ui;color:#fff;touch-action:none;cursor:pointer;box-shadow:0 5px 0 #1e3fa8}
-#dsb:active{transform:translateY(3px)}
+#dsb{display:none!important}
 #dbar{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:none}
 .ds{position:relative;width:88px;height:62px;border-radius:12px;background:#000a;border:3px solid #fff8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;pointer-events:auto;font-size:20px}.ds i{font:900 13px system-ui;font-style:normal}.ds.em{opacity:.55}.ds.em i{font-weight:700}
 .ds b{position:absolute;top:-2px;left:6px;font:900 13px system-ui;color:#ffd23f}
@@ -183,7 +183,7 @@ body.pbg{background:repeating-conic-gradient(from 8deg at 30% 55%,#ffffff1c 0 1.
  <div id="hud" class="hide">
   <div id="top"><button class="btn" onclick="openPause()">⚙️</button><button class="btn" style="margin-left:10px" onclick="toggleDances()">💃</button></div>
   <div id="dbar" class="hide"></div>
-  <div id="hint">Botão DASH funciona no chão e no ar</div>
+  <div id="hint">Pule e toque em pular de novo no ar = DASH</div>
   <div id="joy"><div id="knob"></div></div>
   <button id="jb">PULAR</button>
   <button id="dsb">DASH</button>
@@ -534,12 +534,12 @@ function platAt(x,z){return plats.find(p=>!p.dead&&Math.abs(x-p.x)<p.w/2&&Math.a
 function groundAt(x,z,y){return y>=-.4&&platAt(x,z)?0:-Infinity}
 const grounded=()=>G.y<=groundAt(G.x,G.z,G.y)+.02&&G.vy<=0;
 function doJump(){if(grounded()){G.vy=10;S.jumps++}}
-function doDash(){if(G.y<-.4||G.dash>0)return;if(G.dcd>0){G.dbuf=.25;return}const g=grounded();G.dash=.25;G.dcd=.5;if(g)G.vy=Math.max(G.vy,2);S.dashes++}
-function pressJump(){if(mode!='game'||!$('#modal').classList.contains('hide'))return;const n=performance.now();doJump();G.lj=n}
+function doDash(){if(G.y<-.4||G.dash>0||G.dashed||grounded())return;G.dashed=true;G.dash=.25;S.dashes++}
+function pressJump(){if(mode!='game'||!$('#modal').classList.contains('hide'))return;const n=performance.now();if(grounded())doJump();else doDash();G.lj=n}
 function step(dt,t){
  let ix=gp.x+inp.x+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),iy=gp.y+inp.y+((keys.w||keys.arrowup)?1:0)-((keys.s||keys.arrowdown)?1:0);
  const mag=Math.min(1,Math.hypot(ix,iy)),falling=G.y<-.4;
- if(grounded())G.air=false;
+ if(grounded()){G.air=false;G.dashed=false}
  {const dr=G.dcd>0;if(dr!==G.dr){G.dr=dr;$('#dsb').style.opacity=dr?.45:1}}
  if(G.dbuf>0){G.dbuf-=dt;if(G.dcd<=0){G.dbuf=0;doDash()}}
  if(G.dance&&(mag>.1||G.dash>0||!grounded()||falling)){G.dance=false;G.win=0;renderDBar()}
@@ -621,7 +621,7 @@ function netMsg(m){
  else if(m.t=='seq'){newMatch(m.seq);closeM()}}
 netConnect();
 // ---------- Dash ----------
-function pressDash(){if(mode!='game'||!$('#modal').classList.contains('hide'))return;doDash()}
+function pressDash(){}
 $('#dsb').addEventListener('pointerdown',e=>{e.preventDefault();pressDash()});
 c.addEventListener('mousedown',e=>{if(e.button===2)pressDash()});
 c.addEventListener('contextmenu',e=>e.preventDefault());
@@ -639,14 +639,13 @@ function pollPad(dt){gp.x=gp.y=0;let pads=[],g=null;try{pads=navigator.getGamepa
    gp.x=lx;gp.y=-ly;
    G.yaw-=dz(g.axes[2]||0)*dt*3*S.sens;G.pitch=clamp(G.pitch+dz(g.axes[3]||0)*dt*2*S.sens,-.15,1.2);
    if(hit(0))pressJump();
-   if(hit(1)||hit(7))doDash();
    if(hit(3))toggleDances();
    if(hit(12))playDance(0);if(hit(15))playDance(1);if(hit(13))playDance(2);if(hit(14))playDance(3);if(hit(4))playDance(4);
    if(hit(9))openPause();
   }else if(hit(1)||hit(9))closeM();
  }else if(mode=='lobby'&&hit(9)&&free&&$('#scr').classList.contains('hide'))startGame();
  gpPrev=g.buttons.map(x=>x.pressed)}
-addEventListener('gamepadconnected',()=>{toast('Controle conectado 🎮');$('#hint').innerHTML='🎮 Analógico = mover/câmera · A pular · B ou RT dash<br>Y = lista de danças · D-pad = dançar · Start = pausa'});
+addEventListener('gamepadconnected',()=>{toast('Controle conectado 🎮');$('#hint').innerHTML='🎮 Analógico = mover/câmera · A pular (2x no ar = dash)<br>Y = lista de danças · D-pad = dançar · Start = pausa'});
 // ---------- Danças ----------
 const DANCES=[{id:'win',n:'Vitória',e:'🏆'}];
 if(!Array.isArray(S.slots)||S.slots.length!=5)S.slots=['win',null,null,null,null];
@@ -660,7 +659,7 @@ renderDBar();
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===c&&mode=='game'){G.yaw-=e.movementX*.003*S.sens;G.pitch=clamp(G.pitch+e.movementY*.0025*S.sens,-.15,1.2)}});
 document.addEventListener('pointerlockchange',()=>{cp=null;if(mode!='game')return;if(document.pointerLockElement===c)toast('Mouse capturado · P libera');else if($('#modal').classList.contains('hide'))toast('Mouse liberado · P ou clique para capturar')});
-if(matchMedia('(pointer:fine)').matches)$('#hint').innerHTML='WASD mover · Espaço pular · Shift ou botão direito = DASH (chão e ar)<br>Mouse = câmera · P libera o mouse<br>B = lista de danças · 1 a 5 = dançar';
+if(matchMedia('(pointer:fine)').matches)$('#hint').innerHTML='WASD mover · Espaço pular · Espaço de novo no ar = DASH<br>Mouse = câmera · P libera o mouse<br>B = lista de danças · 1 a 5 = dançar';
 
 // ---------- Telas ----------
 const modal=$('#modal');
