@@ -580,8 +580,8 @@ function buildLaser(){
  window.laserTick=dt=>{const L=LASER;
   if(G.burn>0){G.burn-=dt;burnFx(G.x,G.y+1,G.z,Math.ceil(dt*90));if(G.burn<=0){G.burn=0;G.dead=true;P.root.visible=false;ashAt(G.x,G.z);netSend({t:'burn',x:+G.x.toFixed(2),z:+G.z.toFixed(2)});deadCheck()}}
   L.ck=(L.ck||0)-dt;if(G.dead&&L.ck<=0){L.ck=1;deadCheck()}
-  if(!NET.wait)L.LT+=dt;const t=L.LT,k1=Math.floor((t-3)/3.2);L.LI-=dt;const act=[];
-  for(let k=Math.max(0,k1-2);k<=k1;k++){const st=3+k*3.2,du=Math.max(3.6,5.4-k*.1),u=(t-st)/du;if(u<0||u>1)continue;const nb=Math.min(4,1+Math.floor(k/3));for(let j=0;j<nb;j++){const ang=(((seq[(k+j)%8]||0)*37+k*23+j*(180/nb))%180)*Math.PI/180,sg=(k+j)%2?1:-1,d=sg*(-RB+2*RB*u),nx=-Math.sin(ang),nz=Math.cos(ang),ux=Math.cos(ang),uz=Math.sin(ang),hl=Math.sqrt(Math.max(0,RB*RB-d*d)),a=Math.min(1,u*du/.5,(1-u)*du/.5);act.push({k,j,d,nx,nz,ux,uz,hl,a,u})}}
+  if(!NET.wait)L.LT+=dt;const t=L.LT,k1=Math.floor((t-3)/4.4);L.LI-=dt;const act=[];
+  for(let k=Math.max(0,k1-2);k<=k1;k++){const st=3+k*4.4,du=Math.max(3.6,5.4-k*.1),u=(t-st)/du;if(u<0||u>1)continue;const nb=Math.min(3,1+Math.floor(k/5));for(let j=0;j<nb;j++){const ang=(((seq[(k+j)%8]||0)*37+k*23+j*(180/nb))%180)*Math.PI/180,sg=(k+j)%2?1:-1,d=sg*(-RB+2*RB*u),nx=-Math.sin(ang),nz=Math.cos(ang),ux=Math.cos(ang),uz=Math.sin(ang),hl=Math.sqrt(Math.max(0,RB*RB-d*d)),a=Math.min(1,u*du/.5,(1-u)*du/.5);act.push({k,j,d,nx,nz,ux,uz,hl,a,u})}}
   LZ.forEach(l=>l.visible=false);
   act.forEach(w=>{const l=LZ[(w.k%2)*4+w.j];if(w.hl<CW*2+.2)return;l.visible=true;l.userData.set(w.hl*2);l.userData.mat.opacity=w.a;l.position.set(w.nx*w.d,BY,w.nz*w.d);l.rotation.y=-Math.atan2(w.uz,w.ux);
    // faíscas nascem ao longo do laser e saem pra todos os lados
