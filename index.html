@@ -744,7 +744,7 @@ function drawGroup(){const g=$('#grp');if(!g)return;const show=NET.on&&NET.wait;
  $('#gcnt').textContent=L.length+'/'+NET.rmax;{const mm=MAPS.find(q=>q[0]==curMap);$('#gmapi').src=mapPic(curMap);$('#gmapn').textContent=mm?mm[1]:''}$('#gcode').textContent=NET.room;
  $('#gpl').innerHTML=L.map(p=>`<div class="row"><b>${nameH(p.name)}${p.id==NET.host?' (Anfitrião)':''}</b>${im&&p.id!=NET.me?`<button class="kick" onclick="netSend({t:'kick',id:${p.id}})">Expulsar</button>`:''}${ck}</div>`).join('');
  $('#gplay').style.display=im?'':'none';$('#gwait').style.display=im?'none':'';$('#ginfo').textContent=im?'Quando todo mundo entrar, toque em Jogar':'Seu grupo entrará na partida quando o líder iniciar'}
-function drawRoom(){drawGroup();const b=$('#roomb');if(!b)return;if(!NET.on||NET.wait){b.style.display='none';return}b.style.display='block';b.textContent='Sala '+NET.room+' · '+NET.rn+'/'+NET.rmax}
+function drawRoom(){drawGroup();const b=$('#roomb');if(!b)return;b.style.display='none'}
 function netRaw(o){if(NET.ws&&NET.ws.readyState==1)NET.ws.send(JSON.stringify(o))}
 function netSend(o){if(NET.on)netRaw(o)}
 function updNet(){const b=$('#onb');if(b)b.textContent=NET.up?'🌐 ONLINE · '+NET.n:'🌐 ONLINE…'}
