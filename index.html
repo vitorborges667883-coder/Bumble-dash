@@ -335,6 +335,7 @@ const SKINS=[{id:'noob',name:'Noob Listrado',rar:'COMUM'},{id:'boxer',name:'Boxe
 // ---------- 30 skins novas definidas por dados (10 natalinas) ----------
 const XS=[
  {id:'reindeer',nm:'Rena Natalina',r:'E',sk:'#a0673a',b:'#c0392b',t:'#fff',p:'#5a3a1e',bt:'#3b2410',ts:'zig2',fc:'nose',ht:['antlers','#7a4a22'],ex:[['scarf','#1f9a45']]},
+ {id:'rudolph',nm:'Rena do Papai Noel',r:'L',sk:'#b86f32',b:'#b86f32',t:'#f3dcb4',p:'#b86f32',bt:'#3b2410',ts:'harness',fc:'rnose',hd:'#b86f32',cf:'#f3dcb4',ht:['rdeer','#c9934f'],ex:[['collar','#d62d2d'],['tail','#f3dcb4']]},
  {id:'snowman',nm:'Boneco de Neve',r:'E',sk:'#f4f9ff',b:'#f4f9ff',t:'#222',p:'#f4f9ff',bt:'#222',ts:'buttons',fc:'carrot',hd:'#6b4326',ht:['tophat','#1a1a1a','#d62d2d'],ex:[['scarf','#d62d2d']]},
  {id:'ginger',nm:'Biscoito de Gengibre',r:'R',sk:'#c98a4b',b:'#c98a4b',t:'#fff',p:'#c98a4b',bt:'#b87a3a',ts:'zig',fc:'ginger',cf:'#fff',lc:'#fff',ht:['bow','#d62d2d']},
  {id:'angel',nm:'Anjo de Natal',r:'L',sk:'#f5b27a',b:'#fff8e6',t:'#ffd84a',p:'#fff8e6',bt:'#ffd84a',ts:'plain',fc:'angel',ht:['halo','#ffd84a'],ex:[['wings','#ffffff']]},
@@ -374,7 +375,7 @@ XS.forEach(d=>{GEN[d.id]=d;const q=XRAR[d.r];SKINS.push({id:d.id,name:d.nm,rar:q
 const RORD={'COMUM':0,'RARA':1,'ÉPICA':2,'LENDÁRIA':3,'ESPECIAL':4};SKINS.sort((a,b)=>RORD[a.rar]-RORD[b.rar]);
 const rk=k=>k.leg?'r-leg':k.cls=='rr'?'r-rr':k.cls=='epi'?'r-epi':k.cls=='esp'?'r-esp':'r-com';
 const skinOf=id=>SKINS.find(k=>k.id==id)||SKINS[0];
-if(!Array.isArray(S.owned))S.owned=[];if(S.v3!==1){S.owned=['noob'];S.equipped='noob';S.v3=1}S.owned=S.owned.filter(i=>SKINS.some(k=>k.id==i));if(!S.owned.includes('noob'))S.owned.push('noob');if(!S.owned.includes(S.equipped))S.equipped='noob';save();
+if(!Array.isArray(S.owned))S.owned=[];if(S.v3!==1){S.owned=['noob'];S.equipped='noob';S.v3=1}if(S.owned.includes('santa')&&!S.owned.includes('rudolph'))S.owned.push('rudolph');S.owned=S.owned.filter(i=>SKINS.some(k=>k.id==i));if(!S.owned.includes('noob'))S.owned.push('noob');if(!S.owned.includes(S.equipped))S.equipped='noob';save();
 const hex=n=>'#'+n.toString(16).padStart(6,'0');
 function refreshHud(){$('#ln').innerHTML=nameH(S.nick);$('#ld').textContent=$('#dn').textContent=S.dia;$('#lw').textContent=S.wins;$('#lg').textContent=S.games;$('#lv').textContent=1+S.wins+Math.floor(S.games/3)}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,1600)}
@@ -391,8 +392,8 @@ const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.55});
 function tex(n,a,b){const k=document.createElement('canvas');k.width=16;k.height=16*n;const x=k.getContext('2d');for(let i=0;i<n;i++){x.fillStyle=i%2?b:a;x.fillRect(0,i*16,16,16)}const t=new THREE.CanvasTexture(k);t.magFilter=THREE.NearestFilter;return t}
 // ---------- Bonecos 3D estilo Stumble Guys (formas lisas e arredondadas) ----------
 const SPH=new THREE.SphereGeometry(1,32,20),Mt=(c,r=.5)=>new THREE.MeshStandardMaterial({color:c,roughness:r,side:THREE.DoubleSide});
-const tone=d=>S.tone||d;
-const ink=c=>{const t=S.tone;if(t){const n=parseInt(t.slice(1),16),l=((n>>16)*.3+((n>>8&255)*.59)+(n&255)*.11)/255;if(l<.3)return '#fff'}return c};
+let TONE_ON=true;const tone=d=>(TONE_ON&&S.tone)||d;
+const ink=c=>{const t=TONE_ON&&S.tone;if(t){const n=parseInt(t.slice(1),16),l=((n>>16)*.3+((n>>8&255)*.59)+(n&255)*.11)/255;if(l<.3)return '#fff'}return c};
 function rbox(w,h,d,r,seg=14){
  const g=new THREE.BoxGeometry(w,h,d,seg,seg,seg),p=g.attributes.position,n=g.attributes.normal,v=new THREE.Vector3(),c=new THREE.Vector3(),hx=w/2-r,hy=h/2-r,hz=d/2-r;
  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);c.set(clamp(v.x,-hx,hx),clamp(v.y,-hy,hy),clamp(v.z,-hz,hz));v.sub(c).normalize();n.setXYZ(i,v.x,v.y,v.z);p.setXYZ(i,c.x+v.x*r,c.y+v.y*r,c.z+v.z*r)}
@@ -485,6 +486,11 @@ const HATS={
  catear:(p,c,i)=>{[-1,1].forEach(s=>{const e=p(new THREE.ConeGeometry(.28,.5,3),hm(c),s*.45,2.95,0);e.rotation.z=-s*.2;p(new THREE.ConeGeometry(.16,.3,3),hm(i),s*.45,2.9,.1)})},
  bunny:(p,c,i)=>{[-1,1].forEach(s=>{const e=p(SPH,hm(c),s*.32,3.3,0,undefined,[.2,.72,.13]);e.rotation.z=-s*.12;const f=p(SPH,hm(i),s*.32,3.3,.08,undefined,[.11,.55,.07]);f.rotation.z=-s*.12})},
  antlers:(p,c)=>{[-1,1].forEach(s=>{const a=p(new THREE.CylinderGeometry(.05,.08,.85,10),hm(c),s*.5,3.05,0);a.rotation.z=-s*.3;const b=p(new THREE.CylinderGeometry(.04,.06,.45,10),hm(c),s*.72,3.25,0);b.rotation.z=-s*1.0;const b2=p(new THREE.CylinderGeometry(.04,.06,.35,10),hm(c),s*.45,3.35,0);b2.rotation.z=s*.7})},
+ rdeer:(p,c,e)=>{[-1,1].forEach(s=>{const m=p(new THREE.CylinderGeometry(.07,.11,1.05,10),hm(c),s*.46,3.2,0);m.rotation.z=-s*.28;
+   const t1=p(new THREE.CylinderGeometry(.05,.07,.55,10),hm(c),s*.74,3.45,0);t1.rotation.z=-s*.95;
+   const t2=p(new THREE.CylinderGeometry(.05,.07,.5,10),hm(c),s*.36,3.5,0);t2.rotation.z=s*.55;
+   const t3=p(new THREE.CylinderGeometry(.04,.06,.42,10),hm(c),s*.9,3.8,0);t3.rotation.z=-s*.5;
+   const o=p(SPH,hm(e||'#8a5224'),s*.82,2.62,0,undefined,[.34,.2,.12]);o.rotation.z=-s*.5;const n=p(SPH,hm('#f3dcb4'),s*.82,2.62,.03,undefined,[.22,.12,.12]);n.rotation.z=-s*.5})},
  helmet:(p,c,b)=>{p(HS,hm(c),0,2.5,0,undefined,[.78,.55,.7]);p(rbox(1.0,.08,.55,.04),hm(b||c),0,2.5,.7)},
  chef:(p,c)=>{p(new THREE.CylinderGeometry(.5,.5,.35,24),hm(c),0,2.8,0);p(SPH,hm(c),0,3.2,0,undefined,[.7,.55,.65])},
  halo:(p,c)=>{const t=p(new THREE.TorusGeometry(.5,.07,10,28),hm(c),0,3.25,0);t.rotation.x=Math.PI/2},
@@ -500,6 +506,7 @@ const HATS={
 };
 const EXS={
  scarf:(b,c)=>{b(rbox(1.2,.26,.92,.12),hm(c),0,1.6,0);b(rbox(.24,.62,.14,.06),hm(c),.32,1.3,.46)},
+ collar:(b,c)=>{b(rbox(1.2,.2,.94,.1),hm(c),0,1.58,0);[-.32,0,.32].forEach(x=>b(SPH,hm('#ffc928'),x,1.46,.47,[.11,.11,.11]))},
  cape:(b,c)=>{const q=b(rbox(1.0,1.1,.08,.04),hm(c),0,1.1,-.46);q.rotation.x=.08},
  tail:(b,c)=>{b(SPH,hm(c),0,.75,-.5,[.24,.24,.24])},
  cattail:(b,c)=>{const q=b(capG(.1,.8),hm(c),0,.85,-.6);q.rotation.x=-.7},
@@ -522,6 +529,7 @@ const EXS={
 function genTorso(d,front){return cvs(256,256,(x,w,h)=>{const b=d.b,t=d.t||'#fff';x.fillStyle=b;x.fillRect(0,0,w,h);
  const band=(y0,y1,c)=>{x.fillStyle=c;x.fillRect(0,h*y0,w,h*(y1-y0))},dot=(u,v,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(w*u,h*v,r,0,7);x.fill()};
  switch(d.ts||'plain'){
+ case 'harness':band(0,.13,'#d62d2d');if(front){x.fillStyle=t;x.beginPath();x.ellipse(w*.5,h*.64,w*.27,h*.3,0,0,7);x.fill();[.2,.4,.6,.8].forEach(u=>dot(u,.065,9,'#ffc928'))}break;
  case 'stripe':for(let i=0;i<7;i++){x.fillStyle=i%2?t:b;x.fillRect(0,i*h/7,w,h/7+1)}break;
  case 'belt':band(0,.1,t);band(.9,1,t);band(.52,.64,'#222');if(front){x.fillStyle='#ffc928';rr(x,w*.42,h*.5,w*.16,h*.16,8)}break;
  case 'furtrim':band(0,.14,t);band(.86,1,t);band(.52,.64,'#222');if(front){x.fillStyle='#ffc928';rr(x,w*.4,h*.5,w*.2,h*.17,8)}break;
@@ -546,6 +554,7 @@ function genFace(d){return face2(tone(d.sk),(x,w,h)=>{const f=d.fc||'smile',ec=d
  case 'carrot':E(.34,40);x.fillStyle='#ff8a00';x.beginPath();x.moveTo(w*.42,h*.55);x.lineTo(w*.58,h*.55);x.lineTo(w*.5,h*.78);x.fill();[.3,.4,.5,.6,.7].forEach((u,i)=>dot(u,.78-Math.abs(i-2)*.03,5,'#222'));break;
  case 'beak':ell(.5,.56,w*.4,h*.36,'#fff');eyes(x,w,h,'#111',.38,44);ell(.5,.6,w*.13,h*.07,'#ff8a00');break;
  case 'nose':E();dot(.5,.6,19,'#e02020');S2(null,.82);break;
+ case 'rnose':E(.37,50);ell(.5,.7,w*.27,h*.17,'#f3dcb4');dot(.5,.6,26,'#e02020');dot(.44,.56,7,'#ff9a9a');S2(null,.85);break;
  case 'patch':E();dot(.331,.46,34,'#111');x.strokeStyle='#111';x.lineWidth=8;x.beginPath();x.moveTo(0,h*.3);x.lineTo(w,h*.36);x.stroke();S2(null,.8);break;
  case 'fangs':eyes(x,w,h,'#e02020',.4,48);x.strokeStyle='#7a1a1a';x.lineWidth=7;x.beginPath();x.moveTo(w*.33,h*.64);x.lineTo(w*.67,h*.64);x.stroke();x.fillStyle='#fff';[.38,.58].forEach(u=>{x.beginPath();x.moveTo(w*u,h*.65);x.lineTo(w*(u+.06),h*.65);x.lineTo(w*(u+.03),h*.77);x.fill()});break;
  case 'glasses':E();x.strokeStyle='#333';x.lineWidth=7;[.331,.669].forEach(u=>{x.beginPath();x.arc(w*u,h*.46,36,0,7);x.stroke()});x.beginPath();x.moveTo(w*.331+36,h*.46);x.lineTo(w*.669-36,h*.46);x.stroke();S2(null,.8);break;
@@ -573,7 +582,10 @@ function makeGen(d){
    (d.ex||[]).forEach(e=>EXS[e[0]](bp,e[1],e[2]))}});
 }
 const MODELS={santa:makeSanta,unicorn:makeUnicorn,boxer:makeFighter,mage:makeMage,elf:makeElf,cowboy:makeCowboy,pilot:makePilot};
-function makeBoxer(sk){
+// só skins com cabeça humana de fora (sem fantasia que cobre tudo) trocam de cor; ex.: Abóbora, Pinguim, Robô, Rena não trocam
+const TONE_CLASSIC=['noob','boxer','mage','cowboy','pilot','santa','unicorn'];
+function toneOk(id){if(!id)return true;const d=GEN[id];if(d)return d.sk==='#f5b27a'&&d.fc!=='visor';return TONE_CLASSIC.includes(id)}
+function makeBoxer(sk){TONE_ON=toneOk(sk&&sk.id);
  if(sk&&GEN[sk.id])return makeGen(GEN[sk.id]);
  const mk=sk&&MODELS[sk.id];if(mk)return mk();
  const body=cvs(64,224,(x,w,h)=>{for(let i=0;i<7;i++){x.fillStyle=i%2?'#ffffff':'#d63a3a';x.fillRect(0,i*h/7,w,h/7+1)}});
@@ -953,7 +965,7 @@ function getDia(i){addDia(PACKS[i][0]);toast('+'+fmt(PACKS[i][0])+' diamantes (g
 function openShop(t){showScr(null);shopGo(t||'dest')}
 const boxSvg=(c1,c2,rb)=>`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="34" ry="6" fill="#0004"/><rect x="18" y="46" width="64" height="42" rx="7" fill="${c2}"/><rect x="14" y="32" width="72" height="20" rx="7" fill="${c1}"/><rect x="44" y="32" width="12" height="56" fill="${rb}"/><ellipse cx="42" cy="26" rx="10" ry="7" fill="${rb}"/><ellipse cx="58" cy="26" rx="10" ry="7" fill="${rb}"/><circle cx="50" cy="29" r="5.5" fill="${rb}" stroke="#0003"/><circle cx="50" cy="66" r="6" fill="#ffd84a" stroke="#0004" stroke-width="1.5"/><rect x="48.4" y="66" width="3.2" height="7" rx="1.2" fill="#0005"/><path d="M20 38h60" stroke="#fff6" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 const BOXES=[['CAIXA RARA','RARA','rr','r-rr',['#6fb0ff','#2f6be0','#ffffff']],['CAIXA ÉPICA','ÉPICA','epi','r-epi',['#c79bff','#7a3fe0','#ffd84a']],['CAIXA LENDÁRIA','LENDÁRIA','leg','r-leg',['#ffe066','#e09a00','#d62d2d']]];
-const BOX_PRICE={'RARA':100,'ÉPICA':300,'LENDÁRIA':900},BOX_EXCL=['santa','unicorn'];
+const BOX_PRICE={'RARA':100,'ÉPICA':300,'LENDÁRIA':900},BOX_EXCL=['santa','unicorn','rudolph'];
 function boxesHtml(){return '<div class="bxg">'+BOXES.map((b,i)=>`<div class="bx ${b[3]}">${boxSvg(...b[4])}<div class="bxn">${b[0]}</div><span class="rar ${b[2]}">${b[1]}</span><button class="gb" onclick="openBox(${i})">💎 ${fmt(BOX_PRICE[b[1]])}</button></div>`).join('')+'</div>'}
 let boxBusy=false;
 function openBox(i){if(boxBusy)return;const b=BOXES[i],rar=b[1],pr=BOX_PRICE[rar];
@@ -1007,6 +1019,7 @@ function genFaceSvg(d){switch(d.fc){
  case 'carrot':return E1()+'<polygon points="46,36 54,36 50,47" fill="#ff8a00"/>';
  case 'beak':return '<ellipse cx="50" cy="34" rx="20" ry="14" fill="#fff"/>'+E1()+'<ellipse cx="50" cy="38" rx="6" ry="3" fill="#ff8a00"/>';
  case 'nose':return E1()+'<circle cx="50" cy="38" r="4.5" fill="#e02020"/>';
+ case 'rnose':return E1()+'<ellipse cx="50" cy="42" rx="14" ry="8" fill="#f3dcb4"/><circle cx="50" cy="38" r="5.5" fill="#e02020"/>';
  case 'patch':return E1()+'<circle cx="40" cy="33" r="7" fill="#111"/><path d="M26 22L74 26" stroke="#111" stroke-width="2"/>'+SM();
  case 'fangs':return E1('#e02020')+'<path d="M42 40h16" stroke="#7a1a1a" stroke-width="2"/><polygon points="44,40 47,40 45.5,45" fill="#fff"/><polygon points="53,40 56,40 54.5,45" fill="#fff"/>';
  case 'glasses':return E1()+'<circle cx="40" cy="33" r="8" fill="none" stroke="#333" stroke-width="2"/><circle cx="60" cy="33" r="8" fill="none" stroke="#333" stroke-width="2"/><path d="M48 33h4" stroke="#333" stroke-width="2"/>'+SM();
@@ -1036,6 +1049,7 @@ function genHatSvg(H){if(!H)return '';const [t,c,b,pm]=H;switch(t){
  case 'catear':return `<polygon points="26,22 30,2 44,16" fill="${c}"/><polygon points="74,22 70,2 56,16" fill="${c}"/><polygon points="30,17 32,8 38,14" fill="${b}"/><polygon points="70,17 68,8 62,14" fill="${b}"/>`;
  case 'bunny':return [36,64].map(x=>`<ellipse cx="${x}" cy="10" rx="6" ry="13" fill="${c}"/><ellipse cx="${x}" cy="11" rx="3" ry="9" fill="${b}"/>`).join('');
  case 'antlers':return ['M34 16L24 2M28 8L18 6M30 6L26 0','M66 16L76 2M72 8L82 6M70 6L74 0'].map(a=>`<path d="${a}" stroke="${c}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`).join('');
+ case 'rdeer':return ['M34 16L22 2M27 8L15 6M30 6L24 0','M66 16L78 2M73 8L85 6M70 6L76 0'].map(a=>`<path d="${a}" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('')+'<ellipse cx="24" cy="24" rx="6" ry="9" fill="#8a5224" transform="rotate(-25 24 24)"/><ellipse cx="76" cy="24" rx="6" ry="9" fill="#8a5224" transform="rotate(25 76 24)"/>';
  case 'helmet':return `<path d="M25 22Q25 3 50 3Q75 3 75 22Z" fill="${c}"/><rect x="30" y="19" width="40" height="5" fill="${b||c}"/>`;
  case 'chef':return `<circle cx="38" cy="8" r="9" fill="${c}" stroke="#ddd"/><circle cx="62" cy="8" r="9" fill="${c}" stroke="#ddd"/><circle cx="50" cy="6" r="10" fill="${c}" stroke="#ddd"/><rect x="31" y="12" width="38" height="9" rx="2" fill="${c}" stroke="#ddd"/>`;
  case 'halo':return `<ellipse cx="50" cy="6" rx="18" ry="5" fill="none" stroke="${c}" stroke-width="4"/>`;
@@ -1050,6 +1064,7 @@ function genHatSvg(H){if(!H)return '';const [t,c,b,pm]=H;switch(t){
  case 'band':return `<rect x="25" y="17" width="50" height="6" rx="3" fill="${c}"/>`}return ''}
 function genSvg(d){const t=d.t||'#fff',R=(y,h,c)=>`<rect x="24" y="${y}" width="52" height="${h}" fill="${c}"/>`;let bands='',torso='',back='';
  switch(d.ts||'plain'){
+  case 'harness':bands=R(44,6,'#d62d2d');torso=`<ellipse cx="50" cy="68" rx="14" ry="14" fill="${t}"/>`+[34,42,50,58,66].map(x=>`<circle cx="${x}" cy="47" r="1.6" fill="#ffc928"/>`).join('');break;
   case 'stripe':bands=[1,3,5].map(i=>R(44+i*5.714,5.714,t)).join('');break;
   case 'belt':case 'furtrim':bands=R(44,5,t)+R(79,5,t)+R(62,7,'#222');torso='<rect x="45" y="60" width="10" height="11" rx="2" fill="#ffc928"/>';break;
   case 'buttons':torso=[54,62,70].map(y=>`<circle cx="50" cy="${y}" r="2.6" fill="${t}"/>`).join('');break;
@@ -1067,6 +1082,7 @@ function genSvg(d){const t=d.t||'#fff',R=(y,h,c)=>`<rect x="24" y="${y}" width="
   case 'lava':bands=R(80,4,'#5a0f06');torso=`<path d="M34 46l6 10-5 10 6 12M64 46l-6 12 6 10-4 12M50 52l-3 10 5 8" stroke="${t}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;break;
   default:bands=R(44,5,t)+R(79,5,t)}
  (d.ex||[]).forEach(([k,c,c2])=>{
+  if(k=='collar')torso+=`<rect x="28" y="43" width="44" height="7" rx="3.5" fill="${c}"/>`+[40,50,60].map(x=>`<circle cx="${x}" cy="51" r="2.6" fill="#ffc928"/>`).join('');
   if(k=='scarf')torso+=`<rect x="28" y="43" width="44" height="8" rx="4" fill="${c}"/><rect x="58" y="47" width="8" height="17" rx="3" fill="${c}"/>`;
   if(k=='cape')back+=`<rect x="20" y="46" width="60" height="46" rx="8" fill="${c}"/>`;
   if(k=='wings')back+=`<ellipse cx="14" cy="58" rx="12" ry="24" fill="${c}" stroke="#0002" transform="rotate(14 14 58)"/><ellipse cx="86" cy="58" rx="12" ry="24" fill="${c}" stroke="#0002" transform="rotate(-14 86 58)"/>`;
@@ -1135,7 +1151,7 @@ function xmasBuild(){
  // fio de luzes natalinas ao fundo
  for(let i=0;i<22;i++){const u=i/21,b=new THREE.Mesh(SPH,Bm(BC[i%5]));b.scale.setScalar(.11);b.position.set(-8+u*16,3.5-Math.sin(u*Math.PI)*.9,-6.2);sc.add(b);blink.push({m:b,p:i*1.1})}
  // ---- modelos que JÁ EXISTEM no jogo ----
- const SD=makeBoxer(skinOf('santa')),DR=makeBoxer(skinOf('reindeer')),SM=makeBoxer(skinOf('snowman'));
+ const tt0=S.tone;S.tone='';const SD=makeBoxer(skinOf('santa')),DR=makeBoxer(skinOf('rudolph')),SM=makeBoxer(skinOf('snowman'));S.tone=tt0;
  // trenó vermelho e dourado
  const gold=Mx(0xffc928,.35),red=Mx(0xd62d2d,.5),dred=Mx(0x9c1c1c,.6),sl=new THREE.Group();
  const add=(g,m,x,y,z,p=sl)=>{const q=new THREE.Mesh(g,m);q.position.set(x,y,z);p.add(q);return q};
@@ -1200,16 +1216,16 @@ function xmasMount(){
   if(!XM.run){XM.run=true;XM.last=performance.now();requestAnimationFrame(xmasLoop)}}
  catch(e){console.warn('capa 3D indisponível',e)}}
 const SANTA_PRICE=1500;
-function pkHtml(){const own=S.owned.includes('santa');
- return `<div class="pk"><span class="bd">-25%</span><div class="pkimg" id="xmh">${santaSvg()}</div><div class="pkinfo"><div class="pkn">PACOTE NATALINO</div><span class="rar leg">LENDÁRIA</span><div class="pkd">Skin exclusiva: Papai Noel</div><div class="pkp"><s>💎 ${fmt(2000)}</s><b>💎 ${fmt(SANTA_PRICE)}</b></div>${own?'<button class="gb dn">COMPRADO ✔</button>':'<button class="gb" onclick="buySanta()">COMPRAR</button>'}</div></div>`}
-function buySanta(){if(S.owned.includes('santa'))return;if(S.dia<SANTA_PRICE){toast('Faltam '+fmt(SANTA_PRICE-S.dia)+' diamantes! Pegue na aba DIAMANTES');return}
- S.dia-=SANTA_PRICE;S.owned.push('santa');S.equipped='santa';save();setLobbySkin();refreshHud();toast('🎅 Pacote Natalino comprado e equipado!');shopGo('dest')}
-function lockedSkin(id){const k=skinOf(id);toast('🔒 '+k.name+' ('+k.rar+') — abra caixas na loja para ganhar')}
+function pkHtml(){const own=S.owned.includes('santa')&&S.owned.includes('rudolph');
+ return `<div class="pk"><span class="bd">-25%</span><div class="pkimg" id="xmh">${santaSvg()}</div><div class="pkinfo"><div class="pkn">PACOTE NATALINO</div><span class="rar leg">LENDÁRIA</span><div class="pkd">Skins exclusivas: Papai Noel + Rena</div><div class="pkp"><s>💎 ${fmt(2000)}</s><b>💎 ${fmt(SANTA_PRICE)}</b></div>${own?'<button class="gb dn">COMPRADO ✔</button>':'<button class="gb" onclick="buySanta()">COMPRAR</button>'}</div></div>`}
+function buySanta(){if(S.owned.includes('santa')&&S.owned.includes('rudolph'))return;if(S.dia<SANTA_PRICE){toast('Faltam '+fmt(SANTA_PRICE-S.dia)+' diamantes! Pegue na aba DIAMANTES');return}
+ S.dia-=SANTA_PRICE;S.owned.push('santa');if(!S.owned.includes('rudolph'))S.owned.push('rudolph');S.equipped='santa';save();setLobbySkin();refreshHud();toast('🎅 Pacote Natalino: Papai Noel e Rena desbloqueados!');shopGo('dest')}
+function lockedSkin(id){const k=skinOf(id);if(id=='santa'||id=='rudolph'){toast('🔒 '+k.name+' — exclusiva do Pacote Natalino (loja > Destaques)');return}toast('🔒 '+k.name+' ('+k.rar+') — abra caixas na loja para ganhar')}
 function equip(id){if(!S.owned.includes(id))return;S.equipped=id;save();setLobbySkin();skGo('skins')}
 function openWheel(){showScr('wheel');$('#dcnt').classList.remove('hide');$('#stabs').innerHTML='';$('#sbody').className='shop wide';$('#sbody').innerHTML=`<div class="stitle">ROLETA DIÁRIA</div><div class="sc">${wheelHtml()}</div>`}
 const TONES=['#e39a6a','#fdcf8e','#84431a','#ff9100','#00b800','#151515','#0057e0','#ff4d73','#b50f0a','#6b3db5','#dce8f3','#ffd800'];
-function colorHtml(){return `<div id="cgp"><div class="cgt">Tons de pele</div><div class="cgg">${TONES.map(c=>`<div class="sw2 ${S.tone==c?'on':''}" style="background:${c}" onclick="setTone('${c}')">${S.tone==c?'<i>SELECIONADO</i>':''}</div>`).join('')}</div></div>`}
-function setTone(c){S.tone=S.tone==c?'':c;save();setLobbySkin();skGo('cor')}
+function colorHtml(){if(!toneOk(S.equipped)){const k=skinOf(S.equipped);return `<div id="cgp"><div class="cgt">Tons de pele</div><div class="soon" style="height:auto;flex:1;text-align:center;padding:10px;box-sizing:border-box"><div style="font-size:48px">🔒</div>${esc(k.name.toUpperCase())} NÃO PODE MUDAR DE COR<div style="font:700 clamp(11px,3vh,15px) system-ui;margin-top:8px;opacity:.9">Só skins com a cabeça humana de fora podem trocar o tom de pele.</div></div></div>`}return `<div id="cgp"><div class="cgt">Tons de pele</div><div class="cgg">${TONES.map(c=>`<div class="sw2 ${S.tone==c?'on':''}" style="background:${c}" onclick="setTone('${c}')">${S.tone==c?'<i>SELECIONADO</i>':''}</div>`).join('')}</div></div>`}
+function setTone(c){if(!toneOk(S.equipped)){toast('Essa skin não pode mudar de cor');return}S.tone=S.tone==c?'':c;save();setLobbySkin();skGo('cor')}
 function openSkins(){showScr('skins');lobbyRot=.3;skGo('skins')}
 function skGo(t){$('#dcnt').classList.add('hide');
  $('#stabs').innerHTML=tabsHtml([['skins','👕','SKINS'],['dan','🎵','DANÇAS'],['cor','🎨','CORES'],['soc','🥊','SOCOS'],['ras','👣','RASTROS'],['emo','🔒','EMOTES']],t,'skGo');
