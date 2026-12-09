@@ -63,6 +63,7 @@ wss.on('connection',ws=>{
    all(R,{t:'add',...ws.info},ws);R.ps.add(ws);roomInfo(R);
   }else if(ws.R){const R=ws.R;
    if(m.t==='s')all(R,{t:'s',id:ws.info.id,x:n(m.x),y:n(m.y),z:n(m.z),f:n(m.f),st:String(m.st).slice(0,8),pu:m.pu?1:0,pk:String(m.pk||'').slice(0,12)},ws);
+   else if(m.t==='burn')all(R,{t:'burn',id:ws.info.id,x:n(m.x),z:n(m.z)},ws);
    else if(m.t==='hit'){const now=Date.now();if(now-(ws.lh||0)<400)return;ws.lh=now;const T=[...R.ps].find(w=>w.id===n(m.to));if(T&&T!==ws)R.ps.forEach(w=>send(w,{t:'hit',from:ws.id,to:T.id}))}
    else if(m.t==='p'){const o={t:'p',row:n(m.row),col:n(m.col),ok:m.ok?1:0};R.plats.push(o);all(R,o,ws)}
    else if(m.t==='new'){R.seq=mk();R.plats=[];all(R,{t:'seq',seq:R.seq})}}
