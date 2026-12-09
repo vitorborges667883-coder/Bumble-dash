@@ -11,6 +11,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:radial-gradient(ellips
 #ui{position:fixed;inset:0;pointer-events:none}
 #ui *{pointer-events:auto}
 .hide{display:none!important}
+#hedit{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;background:#000b;padding:8px 12px;border-radius:14px;z-index:30;pointer-events:auto;font:800 13px system-ui;color:#fff}.hed{outline:3px dotted #fffa;outline-offset:6px}.hsel{outline:4px dashed #ffe45e;outline-offset:6px}
 .btn{border:0;border-radius:18px;padding:14px 16px;font:900 17px system-ui;color:#fff;background:#3b6cff;box-shadow:0 5px 0 #1e3fa8;cursor:pointer}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #1e3fa8}
 .btn.y{background:#ffb400;color:#4a2b00;box-shadow:0 6px 0 #b87300;font-size:24px;padding:18px 26px}
@@ -194,9 +195,9 @@ body.pbg{background:repeating-conic-gradient(from 8deg at 30% 55%,#ffffff1c 0 1.
  <div id="hud" class="hide">
   <div id="top"><button class="btn" onclick="openPause()">⚙️</button><button class="btn" style="margin-left:10px" onclick="toggleDances()">💃</button></div>
   <div id="dbar" class="hide"></div>
-  <div id="hint">Pule e toque em pular de novo no ar = DASH</div>
   <div id="joy"><div id="knob"></div></div>
   <button id="jb">PULAR</button>
+  <div id="hedit" class="hide"><span>Arraste os botões · toque para escolher</span><input type="range" id="hsz" min="0.6" max="1.8" step="0.05" oninput="hudSize(+this.value)"><button class="btn" onclick="hudReset()">Resetar</button><button class="btn y" style="font-size:16px;padding:12px 18px" onclick="hudDone()">Pronto ✔</button></div>
   <button id="dsb">DASH</button><button id="pb" aria-label="Soco"><svg viewBox="0 0 100 100"><g stroke="#2a0a1a" stroke-width="5" stroke-linejoin="round"><path d="M62 36l15 4-3 32-15-3z" fill="#ff3b5c"/><rect x="16" y="28" width="52" height="44" rx="17" fill="#ffb877"/><path d="M10 14l11 8-8 7zM78 8l-5 13 11-3z" fill="#ffd400" stroke-width="3"/></g><path d="M34 38v20M46 36v22M58 38v18" stroke="#b5502a" stroke-width="4" stroke-linecap="round" fill="none"/></svg></button>
  </div>
  <div id="scr" class="hide"><button id="back" class="btn" onclick="closeScr()">⬅</button><div id="dcnt" class="hide">💎 <b id="dn"></b><button onclick="shopGo('dia')">+</button></div><div id="stabs"></div><div id="sbody"></div></div>
@@ -586,7 +587,7 @@ function buildLaser(){
    // faíscas nascem ao longo do laser e saem pra todos os lados
    const n=Math.floor(dt*70+Math.random());for(let j=0;j<n;j++){const i=sp.i=(sp.i+1)%NS,al=Math.random()<.7?(Math.random()<.5?-1:1)*(w.hl-Math.random()*1.5):(Math.random()*2-1)*w.hl,s=Math.random()<.5?-1:1,f=2+Math.random()*4;sp.p[i*3]=w.nx*w.d+w.ux*al;sp.p[i*3+1]=BY+(Math.random()-.5)*.4;sp.p[i*3+2]=w.nz*w.d+w.uz*al;sp.v[i*3]=w.nx*s*f+(Math.random()-.5)*2;sp.v[i*3+1]=1+Math.random()*3.5;sp.v[i*3+2]=w.nz*s*f+(Math.random()-.5)*2;sp.l[i]=.5+Math.random()*.5;sp.t[i]=0}
    // acertou o jogador? (pule por cima!)
-   if(mode=='game'&&!finished&&w.u>.03&&w.u<.97&&L.LI<=0&&G.ko<=0&&!G.dead&&!G.burn){const ds=G.x*w.nx+G.z*w.nz-w.d,al=G.x*w.ux+G.z*w.uz;if(Math.abs(ds)<.65&&Math.abs(al)<w.hl&&G.y<1.45&&G.y>-1){const sn=ds>=0?1:-1;L.LI=1.2;G.burn=1;G.stun=1;G.ko=1;G.dash=0;G.dance=false;G.vx=G.vz=0;G.vy=Math.max(G.vy,3);G.kd=-1;G.kx=w.nx*sn*3;G.kz=w.nz*sn*3;toast('🔥 Você foi queimado!')}}});
+   if(mode=='game'&&!finished&&w.u>.03&&w.u<.97&&L.LI<=0&&G.ko<=0&&!G.dead&&!G.burn&&!HE){const ds=G.x*w.nx+G.z*w.nz-w.d,al=G.x*w.ux+G.z*w.uz;if(Math.abs(ds)<.65&&Math.abs(al)<w.hl&&G.y<1.45&&G.y>-1){const sn=ds>=0?1:-1;L.LI=1.2;G.burn=1;G.stun=1;G.ko=1;G.dash=0;G.dance=false;G.vx=G.vz=0;G.vy=Math.max(G.vy,3);G.kd=-1;G.kx=w.nx*sn*3;G.kz=w.nz*sn*3;toast('🔥 Você foi queimado!')}}});
   for(let i=0;i<NS;i++){if(sp.l[i]>0){sp.l[i]-=dt;sp.v[i*3+1]-=(sp.t[i]?1.3:7)*dt;sp.p[i*3]+=sp.v[i*3]*dt;sp.p[i*3+1]+=sp.v[i*3+1]*dt;sp.p[i*3+2]+=sp.v[i*3+2]*dt;const f=Math.max(0,sp.l[i]*1.6);if(sp.t[i]){const q=Math.min(1,sp.l[i]*1.2)*.55;sp.c[i*3]=q;sp.c[i*3+1]=q*.92;sp.c[i*3+2]=q*.82}else{sp.c[i*3]=f;sp.c[i*3+1]=f*.55;sp.c[i*3+2]=f*.2}if(sp.l[i]<=0||sp.p[i*3+1]<0)sp.l[i]=0,sp.p[i*3+1]=-99}}
   sg2.attributes.position.needsUpdate=true;sg2.attributes.color.needsUpdate=true};
  // canos amarelos, grampos verdes e postes roxos ao fundo
@@ -623,12 +624,12 @@ function groundAt(x,z,y){let b=-Infinity;for(const p of plats){if(p.dead)continu
 const grounded=()=>G.y<=groundAt(G.x,G.z,G.y)+.02&&G.vy<=0;
 function doJump(){if(G.ko>0||G.dead||NET.wait)return;if(grounded()){G.vy=10;S.jumps++}}
 function doDash(){if(G.ko>0||G.dead||NET.wait||G.y<-.4||G.dash>0||G.dashed||grounded())return;G.dashed=true;G.dash=.25;S.dashes++}
-function pressPunch(){if(mode!='game'||!$('#modal').classList.contains('hide')||G.pc>0||G.stun>0||G.ko>0||G.dead||finished||NET.wait)return;G.pc=.7;G.punch=.28;
+function pressPunch(){if(HE||mode!='game'||!$('#modal').classList.contains('hide')||G.pc>0||G.stun>0||G.ko>0||G.dead||finished||NET.wait)return;G.pc=.7;G.punch=.28;
  if(!NET.on)return;let best=null,bd=9;for(const id in NET.gh){const g=NET.gh[id],dx=g.x-G.x,dz=g.z-G.z,d=Math.hypot(dx,dz);let da=Math.atan2(dx,dz)-G.face;da=Math.abs(Math.atan2(Math.sin(da),Math.cos(da)));if(d<2.7&&da<1.05&&Math.abs(g.y-G.y)<2&&d<bd){bd=d;best=id}}
  if(best)netSend({t:'hit',to:+best})}
-function pressJump(){if(mode!='game'||!$('#modal').classList.contains('hide'))return;const n=performance.now();if(grounded())doJump();else doDash();G.lj=n}
+function pressJump(){if(HE||mode!='game'||!$('#modal').classList.contains('hide'))return;const n=performance.now();if(grounded())doJump();else doDash();G.lj=n}
 function step(dt,t,paused){
- let ix=gp.x+inp.x+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),iy=gp.y+inp.y+((keys.w||keys.arrowup)?1:0)-((keys.s||keys.arrowdown)?1:0);
+ let ix=gp.x+inp.x+((keys[kb('right')]||keys.arrowright)?1:0)-((keys[kb('left')]||keys.arrowleft)?1:0),iy=gp.y+inp.y+((keys[kb('up')]||keys.arrowup)?1:0)-((keys[kb('down')]||keys.arrowdown)?1:0);
  if(G.stun>0)G.stun-=dt;if(G.ko>0){G.ko-=dt;ix=iy=0}if(paused||G.dead)ix=iy=0;if(G.fist>0)G.fist-=dt;if(G.pc>0)G.pc-=dt;if(G.punch>0)G.punch-=dt;
  const mag=Math.min(1,Math.hypot(ix,iy)),falling=G.y<-.4;
  if(grounded()){G.air=false;G.dashed=false}
@@ -660,7 +661,7 @@ function step(dt,t,paused){
  P.root.position.set(G.x,G.y,G.z);P.root.rotation.y=G.win>0?0:G.face;pose(P,st,t,dt,G.vy);if(G.punch>0)punchArm(P,G.punch);if(G.stun>0&&!(G.ko>0))P.rig.rotation.z+=Math.sin(t*12)*.15;setPunch(P.fx,pkNow());updFx(P.fx,G.ko>0?0:G.stun,G.fist,t);
  NET.t+=dt;if(NET.on&&NET.t>.08&&!G.dead){NET.t=0;netSend({t:'s',x:+G.x.toFixed(2),y:+G.y.toFixed(2),z:+G.z.toFixed(2),f:+G.face.toFixed(2),st,pu:G.punch>0?1:0,pk:pkNow()})}
  for(const id in NET.gh){const g=NET.gh[id],r=g.P.root,k=Math.min(1,dt*12);if(g.first){r.position.set(g.x,g.y,g.z);g.first=0}else{r.position.x+=(g.x-r.position.x)*k;r.position.y+=(g.y-r.position.y)*k;r.position.z+=(g.z-r.position.z)*k}r.rotation.y=g.st=='win'?0:g.f;pose(g.P,g.st,t,dt,0);g.stun=Math.max(0,(g.stun||0)-dt);g.fist=Math.max(0,(g.fist||0)-dt);g.pt=Math.max(0,(g.pt||0)-dt);if(g.pt>0)punchArm(g.P,g.pt);setPunch(g.P.fx,g.pk);updFx(g.P.fx,/^ko/.test(g.st||'')?0:g.stun,g.fist,t)}
- const sT=G.dead&&NET.on?specT():null,D=8,cp=Math.cos(G.pitch),want=sT?new THREE.Vector3(sT.x,Math.max(sT.y,0)+1.6,sT.z):new THREE.Vector3(G.x,Math.max(G.y,0)+1.6,G.z);
+ const sT=G.dead&&NET.on?specT():null,D=10.5,cp=Math.cos(G.pitch),want=sT?new THREE.Vector3(sT.x,Math.max(sT.y,0)+1.6,sT.z):new THREE.Vector3(G.x,Math.max(G.y,0)+1.6,G.z);
  if(!camT||camT.distanceTo(want)>15)camT=want.clone();else camT.lerp(want,Math.min(1,dt*14));
  const tx=camT.x,ty=camT.y,tz=camT.z;
  cam.position.set(tx+sy*cp*D,ty+Math.sin(G.pitch)*D,tz+cy*cp*D);cam.lookAt(tx,ty,tz);
@@ -672,18 +673,20 @@ c.addEventListener('pointerdown',e=>{cp={id:e.pointerId,x:e.clientX,y:e.clientY}
 c.addEventListener('pointermove',e=>{if(!cp||e.pointerId!==cp.id)return;const dx=e.clientX-cp.x,dy=e.clientY-cp.y;cp.x=e.clientX;cp.y=e.clientY;
  if(mode=='game'){G.yaw-=dx*.006*S.sens;G.pitch=clamp(G.pitch+dy*.005*S.sens,-.15,1.2)}else lobbyRot+=dx*.012});
 ['pointerup','pointercancel'].forEach(n=>c.addEventListener(n,()=>cp=null));
+let HE=false,HSEL='jb',HDRAG=null;
 const joy=$('#joy'),knob=$('#knob');let jp=null;
 function mv(e){const r=joy.getBoundingClientRect(),R2=r.width/2*.7;let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const m=Math.hypot(dx,dy);if(m>R2){dx*=R2/m;dy*=R2/m}
  knob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;inp.x=dx/R2;inp.y=-dy/R2}
-joy.addEventListener('pointerdown',e=>{jp=e.pointerId;joy.setPointerCapture(jp);mv(e)});
+joy.addEventListener('pointerdown',e=>{if(HE)return;jp=e.pointerId;joy.setPointerCapture(jp);mv(e)});
 joy.addEventListener('pointermove',e=>{if(e.pointerId===jp)mv(e)});
 const je=e=>{if(e.pointerId===jp){jp=null;inp.x=inp.y=0;knob.style.transform='translate(-50%,-50%)'}};
 joy.addEventListener('pointerup',je);joy.addEventListener('pointercancel',je);
 $('#jb').addEventListener('pointerdown',e=>{e.preventDefault();pressJump()});
 $('#pb').addEventListener('pointerdown',e=>{e.preventDefault();pressPunch()});
-addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==' '){if(!e.repeat)pressJump();e.preventDefault()}
- if(k==='p'&&!e.repeat){if(document.pointerLockElement)document.exitPointerLock();else if(mode==='game'&&$('#modal').classList.contains('hide')){try{c.requestPointerLock()}catch(_){}}}
- if(mode==='game'&&!e.repeat){if(k==='shift')pressDash();else if(k==='b')toggleDances();else if(/^[1-5]$/.test(k)&&$('#modal').classList.contains('hide'))playDance(+k-1)}
+addEventListener('keydown',e=>{if(KBIND){e.preventDefault();e.stopPropagation();setKey(e.key=='Escape'?null:e.key.toLowerCase());return}
+ if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k===kb('jump')){if(!e.repeat)pressJump();e.preventDefault()}
+ if(k===kb('mouse')&&!e.repeat){if(document.pointerLockElement)document.exitPointerLock();else if(mode==='game'&&$('#modal').classList.contains('hide')){try{c.requestPointerLock()}catch(_){}}}
+ if(mode==='game'&&!e.repeat){if(k===kb('dash'))pressDash();else if(k===kb('dances'))toggleDances();else if(k===kb('punch'))pressPunch();else for(let i=1;i<=5;i++)if(k===kb('d'+i)&&$('#modal').classList.contains('hide'))playDance(i-1)}
  keys[k]=true});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 // ---------- Efeitos do soco ----------
@@ -747,7 +750,7 @@ netConnect();
 // ---------- Dash ----------
 function pressDash(){}
 $('#dsb').addEventListener('pointerdown',e=>{e.preventDefault();pressDash()});
-c.addEventListener('mousedown',e=>{if(e.button===0&&matchMedia('(pointer:fine)').matches)pressPunch()});
+c.addEventListener('mousedown',e=>{if(kb('punch')==='mouse'+e.button&&matchMedia('(pointer:fine)').matches)pressPunch()});
 c.addEventListener('contextmenu',e=>e.preventDefault());
 // ---------- Controle (gamepad) ----------
 const gp={x:0,y:0};let gpPrev=[],gpSt='aguardando';
@@ -770,7 +773,7 @@ function pollPad(dt){gp.x=gp.y=0;let pads=[],g=null;try{pads=navigator.getGamepa
   }else if(hit(1)||hit(9))closeM();
  }else if(mode=='lobby'&&hit(9)&&free&&$('#scr').classList.contains('hide'))startGame();
  gpPrev=g.buttons.map(x=>x.pressed)}
-addEventListener('gamepadconnected',()=>{toast('Controle conectado 🎮');$('#hint').innerHTML='🎮 Analógico = mover/câmera · A pular (2x no ar = dash)<br>Y = lista de danças · D-pad = dançar · Start = pausa'});
+addEventListener('gamepadconnected',()=>{toast('Controle conectado 🎮')});
 // ---------- Danças ----------
 const DANCES=[{id:'win',n:'Vitória',e:'🏆'}];
 if(!Array.isArray(S.slots)||S.slots.length!=5)S.slots=['win',null,null,null,null];
@@ -784,7 +787,6 @@ renderDBar();
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===c&&mode=='game'){G.yaw-=e.movementX*.003*S.sens;G.pitch=clamp(G.pitch+e.movementY*.0025*S.sens,-.15,1.2)}});
 document.addEventListener('pointerlockchange',()=>{cp=null;if(mode!='game')return;if(document.pointerLockElement===c)toast('Mouse capturado · P libera');else if($('#modal').classList.contains('hide'))toast('Mouse liberado · P ou clique para capturar')});
-if(matchMedia('(pointer:fine)').matches)$('#hint').innerHTML='WASD mover · Espaço pular · Espaço de novo no ar = DASH · Clique esquerdo = SOCO<br>Mouse = câmera · P libera o mouse<br>B = lista de danças · 1 a 5 = dançar';
 
 // ---------- Telas ----------
 const modal=$('#modal');
@@ -985,6 +987,8 @@ function goLandscape(){try{const d=document.documentElement,L=()=>{try{screen.or
 function openPause(){
  openM('Pausa',`<div style="font-weight:800;margin-bottom:6px">Sensibilidade da câmera: <span id="sv">${S.sens.toFixed(1)}</span></div>
  <input type="range" min="0.4" max="2.5" step="0.1" value="${S.sens}" style="width:100%" oninput="S.sens=+this.value;$('#sv').textContent=S.sens.toFixed(1);save()">
+ <button class="btn" style="width:100%;margin-top:12px" onclick="openKeys()">⌨️ Teclas (teclado e mouse)</button>
+ ${mode=='game'?`<button class="btn" style="width:100%;margin-top:10px" onclick="startHudEdit()">🎛 Editar meu HUD (botões)</button>`:''}
  ${S.dev?`<button class="btn" style="width:100%;margin-top:12px" onclick="openDev()">🛠 Painel DEV</button>`:''}
  ${mode=='game'?`<button class="btn" style="width:100%;margin-top:12px" onclick="closeM();G.win=3">🏆 Testar animação de vitória</button><button class="btn y" style="width:100%;margin-top:10px;font-size:18px" onclick="backLobby()">Voltar ao lobby</button>`:''}`)}
 
@@ -1058,6 +1062,27 @@ function makeTag(n0){const k=document.createElement('canvas');k.width=512;k.heig
  if(ver){x.fillStyle='#1d9bf0';x.beginPath();x.arc(l+w-36,64,22,0,6.2832);x.fill();x.strokeStyle='#fff';x.lineWidth=6;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(l+w-46,64);x.lineTo(l+w-38,73);x.lineTo(l+w-25,55);x.stroke()}
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(k),transparent:true,depthTest:false}));sp.scale.set(3.4,.85,1);sp.position.y=3.2;sp.renderOrder=10;return sp}
 // ---------- Loop ----------
+
+// ---------- HUD editável + teclas personalizáveis ----------
+const HID=['joy','jb','pb'],hOf=id=>{S.hud=S.hud||{};return S.hud[id]=S.hud[id]||{x:0,y:0,s:1}};
+function applyHud(){HID.forEach(id=>{const e=$('#'+id),o=(S.hud||{})[id]||{x:0,y:0,s:1};e.style.transform=`translate(${o.x}px,${o.y}px) scale(${o.s})`})}
+function hudMark(){HID.forEach(id=>{$('#'+id).classList.toggle('hed',HE);$('#'+id).classList.toggle('hsel',HE&&id==HSEL)});if(HE)$('#hsz').value=hOf(HSEL).s}
+function startHudEdit(){if(mode!='game')return;closeM();HE=true;$('#hedit').classList.remove('hide');hudMark();toast('Arraste os botões para onde quiser')}
+function hudDone(){HE=false;HDRAG=null;$('#hedit').classList.add('hide');hudMark();save()}
+function hudReset(){S.hud={};applyHud();hudMark();save()}
+function hudSize(v){hOf(HSEL).s=v;applyHud()}
+HID.forEach(id=>{const e=$('#'+id);e.addEventListener('pointerdown',ev=>{if(!HE)return;ev.stopImmediatePropagation();ev.preventDefault();HSEL=id;const o=hOf(id);HDRAG={id,sx:ev.clientX,sy:ev.clientY,ox:o.x,oy:o.y};try{e.setPointerCapture(ev.pointerId)}catch(_){}hudMark()},true)});
+addEventListener('pointermove',ev=>{if(!HE||!HDRAG)return;const o=hOf(HDRAG.id);o.x=Math.round(HDRAG.ox+ev.clientX-HDRAG.sx);o.y=Math.round(HDRAG.oy+ev.clientY-HDRAG.sy);applyHud()});
+addEventListener('pointerup',()=>{if(HDRAG){HDRAG=null;save()}});
+applyHud();
+const KDEF={up:'w',down:'s',left:'a',right:'d',jump:' ',dash:'shift',punch:'mouse0',dances:'b',mouse:'p',d1:'1',d2:'2',d3:'3',d4:'4',d5:'5'},KN={up:'Andar para frente',down:'Andar para trás',left:'Andar para a esquerda',right:'Andar para a direita',jump:'Pular',dash:'Dash',punch:'Soco',dances:'Lista de danças',mouse:'Liberar o mouse',d1:'Dança 1',d2:'Dança 2',d3:'Dança 3',d4:'Dança 4',d5:'Dança 5'};
+let KBIND=null;const kb=a=>(S.keys&&S.keys[a])||KDEF[a];
+const kname=k=>({' ':'Espaço',mouse0:'Clique esquerdo',mouse1:'Botão do meio',mouse2:'Clique direito',arrowup:'↑',arrowdown:'↓',arrowleft:'←',arrowright:'→',shift:'Shift',control:'Ctrl',alt:'Alt',tab:'Tab',enter:'Enter'}[k]||String(k).toUpperCase());
+function openKeys(){openM('Teclas (teclado e mouse)',Object.keys(KDEF).map(a=>`<div style="${RW}"><span>${KN[a]}</span><button class="btn" style="padding:8px 12px;font-size:14px;min-width:130px" onclick="bindKey('${a}')">${KBIND==a?'Aperte uma tecla…':kname(kb(a))}</button></div>`).join('')+`<button class="btn" style="width:100%;margin-top:12px" onclick="S.keys={};save();openKeys()">Restaurar padrão</button><div style="font-size:12px;opacity:.8;margin-top:8px">Clique no botão e aperte a tecla nova (Esc cancela). O Soco também aceita um clique do mouse.</div>`)}
+function bindKey(a){KBIND=a;openKeys()}
+function setKey(k){const a=KBIND;KBIND=null;if(k){S.keys=S.keys||{};const old=kb(a),o=Object.keys(KDEF).find(x=>x!=a&&kb(x)==k);if(o)S.keys[o]=old;S.keys[a]=k;save()}openKeys()}
+document.addEventListener('mousedown',e=>{if(KBIND=='punch'&&!e.target.closest('button')){e.preventDefault();e.stopPropagation();setKey('mouse'+e.button)}},true);
+
 let last=performance.now(),T=0;
 const prMax=Math.min(devicePixelRatio,1.5);let fN=0,fT=0,pr=prMax,good=0;
 const fpsEl=document.createElement('div');fpsEl.style.cssText='position:fixed;left:6px;bottom:4px;font:700 11px system-ui;opacity:.75;pointer-events:none;z-index:9;text-shadow:0 1px 2px #000';document.body.appendChild(fpsEl);
