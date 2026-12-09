@@ -122,7 +122,7 @@ input[type=text],input[type=number]{width:100%;box-sizing:border-box;padding:12p
 .promo{margin-top:12px;padding:12px;border:3px solid #0d2e8c;border-radius:14px;background:linear-gradient(#2a58c2,#1f45a3);display:flex;flex-direction:column;gap:8px}.promo b{font:900 clamp(15px,4vh,20px) system-ui}.promo .pr{display:flex;gap:10px}.promo input{flex:1;text-transform:uppercase}.promo .gb{padding:8px 18px}
 .rar.leg{background:linear-gradient(#ffd84a,#ffb400);color:#4a2b00;box-shadow:inset 0 -4px 0 #c98a00}
 .pk{position:relative;height:100%;box-sizing:border-box;border:3px solid #ffc928;border-radius:14px;background:linear-gradient(#2a58c2,#1f45a3);display:flex;align-items:center;gap:4%;padding:12px 4%}
-.pkimg{flex:0 0 36%;height:100%}.pkimg svg{width:100%;height:100%}
+.pkimg{flex:0 0 56%;height:100%;position:relative;border-radius:12px;overflow:hidden;background:#1c3cae}.pkimg svg{width:100%;height:100%}.pkimg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pkinfo{flex:1;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .pkn{font:900 clamp(18px,5.5vh,32px) system-ui;text-shadow:0 2px 0 #0a2a7a}
 .pkd{font:800 clamp(12px,3.4vh,16px) system-ui;color:#cfe0ff}
@@ -608,6 +608,9 @@ function pose(b,st,t,dt,vy=0){
   else{rx=0;y=0;aL=aR=0;sq=.05;hz=sn(k*14)*.08}}
  else if(st=='win'){const s=sn(t*8);
   aL=-2.8+s*.4;aR=-2.8-s*.4;spL=spR=.3;y=Math.abs(sn(t*5))*.4;sq=.06*sn(t*10);hz=sn(t*5)*.1;rz=sn(t*5)*.06}
+ else if(st=='sit'){const wv=t*5.2;// sentado no trenó: acena com a mão direita (sobe/desce e balança de lado) e balança as botinhas
+  lL=-1.5+sn(t*1.9)*.07;lR=-1.5-sn(t*1.9)*.07;y=sn(t*2.2)*.01;sq=sn(t*2.2)*.012;aL=-.35;spL=.3;
+  aR=-2.5+sn(t*2.6)*.35;spR=.2+(sn(wv)*.5+.5)*.6;hy=.55+sn(t*.8)*.08;hz=sn(t*1.6)*.05;tw=.25;rz=sn(t*1.1)*.02}
  else if(st=='cry'){const w=t*13,sv=sn(w);// chorando: mãos nos olhos, cabeça baixa, soluçando
   aL=-2.25+sn(t*9)*.1;aR=-2.25-sn(t*9)*.1;spL=spR=-.5;rx=.22;hx=.35;hz=sn(t*5)*.06;y=-.02+sv*.025;sq=sv*.03;lL=sn(t*2)*.03;lR=-lL;rz=sn(t*10)*.03}
  else if(st=='maca'){const n=t/.52,k=Math.floor(n)%12,A=MACA[k];// macarena: 12 tempos de braços + quadril + pulo com giro de 1/4
@@ -714,7 +717,7 @@ function buildLaser(){
    // faíscas nascem ao longo do laser e saem pra todos os lados
    const n=Math.floor(dt*70+Math.random());for(let j=0;j<n;j++){const i=sp.i=(sp.i+1)%NS,al=Math.random()<.7?(Math.random()<.5?-1:1)*(w.hl-Math.random()*1.5):(Math.random()*2-1)*w.hl,s=Math.random()<.5?-1:1,f=2+Math.random()*4;sp.p[i*3]=w.nx*w.d+w.ux*al;sp.p[i*3+1]=BY+(Math.random()-.5)*.4;sp.p[i*3+2]=w.nz*w.d+w.uz*al;sp.v[i*3]=w.nx*s*f+(Math.random()-.5)*2;sp.v[i*3+1]=1+Math.random()*3.5;sp.v[i*3+2]=w.nz*s*f+(Math.random()-.5)*2;sp.l[i]=.5+Math.random()*.5;sp.t[i]=0}
    // acertou o jogador? (pule por cima!)
-   if(mode=='game'&&!finished&&w.u>.03&&w.u<.97&&L.LI<=0&&!G.dead&&!G.burn&&!HE){const ds=G.x*w.nx+G.z*w.nz-w.d,al=G.x*w.ux+G.z*w.uz;if(Math.abs(ds)<.65&&Math.abs(al)<w.hl&&(G.y<1.45||G.ko>0&&G.y<2.7)&&G.y>-1){const sn=ds>=0?1:-1;L.LI=1.2;G.burn=1;G.stun=1;G.ko=1;G.dash=0;G.dance=false;G.vx=G.vz=0;G.vy=Math.max(G.vy,3);G.kd=-1;G.kx=w.nx*sn*3;G.kz=w.nz*sn*3;toast('🔥 Você foi queimado!')}}});
+   if(mode=='game'&&!finished&&w.u>.03&&w.u<.97&&L.LI<=0&&G.ko<=0&&!G.dead&&!G.burn&&!HE){const ds=G.x*w.nx+G.z*w.nz-w.d,al=G.x*w.ux+G.z*w.uz;if(Math.abs(ds)<.65&&Math.abs(al)<w.hl&&G.y<1.45&&G.y>-1){const sn=ds>=0?1:-1;L.LI=1.2;G.burn=1;G.stun=1;G.ko=1;G.dash=0;G.dance=false;G.vx=G.vz=0;G.vy=Math.max(G.vy,3);G.kd=-1;G.kx=w.nx*sn*3;G.kz=w.nz*sn*3;toast('🔥 Você foi queimado!')}}});
   for(let i=0;i<NS;i++){if(sp.l[i]>0){sp.l[i]-=dt;sp.v[i*3+1]-=(sp.t[i]?1.3:7)*dt;sp.p[i*3]+=sp.v[i*3]*dt;sp.p[i*3+1]+=sp.v[i*3+1]*dt;sp.p[i*3+2]+=sp.v[i*3+2]*dt;const f=Math.max(0,sp.l[i]*1.6);if(sp.t[i]){const q=Math.min(1,sp.l[i]*1.2)*.55;sp.c[i*3]=q;sp.c[i*3+1]=q*.92;sp.c[i*3+2]=q*.82}else{sp.c[i*3]=f;sp.c[i*3+1]=f*.55;sp.c[i*3+2]=f*.2}if(sp.l[i]<=0||sp.p[i*3+1]<0)sp.l[i]=0,sp.p[i*3+1]=-99}}
   sg2.attributes.position.needsUpdate=true;sg2.attributes.color.needsUpdate=true};
  // canos amarelos, grampos verdes e postes roxos ao fundo
@@ -751,14 +754,14 @@ function groundAt(x,z,y){let b=-Infinity;for(const p of plats){if(p.dead)continu
 const grounded=()=>G.y<=groundAt(G.x,G.z,G.y)+.02&&G.vy<=0;
 function doJump(){if(G.ko>0||G.dead||NET.wait)return;if(grounded()){G.vy=10;S.jumps++}}
 function doDash(){if(G.ko>0||G.dead||NET.wait||G.y<-.4||G.dash>0||G.dashed||grounded())return;G.dashed=true;G.dash=.25;S.dashes++}
-function pressPunch(){if(HE||mode!='game'||!$('#modal').classList.contains('hide')||G.pc>0||G.stun>0||G.ko>0||G.dead||finished||NET.wait)return;if(NET.on&&NET.punch===false){toast('🚫 Soco desativado nesta sala');return}G.pc=5;G.punch=.28;G.fist=1.1;
+function pressPunch(){if(HE||mode!='game'||!$('#modal').classList.contains('hide')||G.pc>0||G.stun>0||G.ko>0||G.dead||finished||NET.wait)return;if(NET.on&&NET.punch===false){toast('🚫 Soco desativado nesta sala');return}G.pc=.7;G.punch=.28;
  if(!NET.on)return;let best=null,bd=9;for(const id in NET.gh){const g=NET.gh[id],dx=g.x-G.x,dz=g.z-G.z,d=Math.hypot(dx,dz);let da=Math.atan2(dx,dz)-G.face;da=Math.abs(Math.atan2(Math.sin(da),Math.cos(da)));if(d<2.7&&da<1.05&&Math.abs(g.y-G.y)<2&&d<bd){bd=d;best=id}}
  if(best)netSend({t:'hit',to:+best})}
 function pressJump(){if(HE||mode!='game'||!$('#modal').classList.contains('hide'))return;const n=performance.now();if(grounded())doJump();else doDash();G.lj=n}
 function step(dt,t,paused){
  if(INTRO.on){introTick(dt);paused=true}
  let ix=gp.x+inp.x+((keys[kb('right')]||keys.arrowright)?1:0)-((keys[kb('left')]||keys.arrowleft)?1:0),iy=gp.y+inp.y+((keys[kb('up')]||keys.arrowup)?1:0)-((keys[kb('down')]||keys.arrowdown)?1:0);
- if(G.stun>0)G.stun-=dt;if(G.ko>0){G.ko-=dt;ix=iy=0}if(paused||G.dead)ix=iy=0;if(G.fist>0)G.fist-=dt;if(G.pc>0)G.pc-=dt;{const pb=$('#pb'),o=G.pc>0?.4:1;if(pb._o!==o){pb._o=o;pb.style.opacity=o}}if(G.punch>0)G.punch-=dt;
+ if(G.stun>0)G.stun-=dt;if(G.ko>0){G.ko-=dt;ix=iy=0}if(paused||G.dead)ix=iy=0;if(G.fist>0)G.fist-=dt;if(G.pc>0)G.pc-=dt;if(G.punch>0)G.punch-=dt;
  const mag=Math.min(1,Math.hypot(ix,iy)),falling=G.y<-.4;
  if(grounded()){G.air=false;G.dashed=false}
  {const dr=G.dcd>0;if(dr!==G.dr){G.dr=dr;$('#dsb').style.opacity=dr?.45:1}}
@@ -882,7 +885,7 @@ function netMsg(m){
  else if(m.t=='full')toast('Sala cheia')
  else if(m.t=='add')netAdd(m);
  else if(m.t=='del')netDel(m.id);
- else if(m.t=='s'){const g=NET.gh[m.id];if(g){g.x=m.x;g.y=m.y;g.z=m.z;g.f=m.f;g.st=m.st;g.pk=m.pk;if(m.pu&&!g.pl&&!(g.pt>0)){g.pt=.28;g.pl=1;g.fist=1.1}if(!m.pu)g.pl=0}}
+ else if(m.t=='s'){const g=NET.gh[m.id];if(g){g.x=m.x;g.y=m.y;g.z=m.z;g.f=m.f;g.st=m.st;g.pk=m.pk;if(m.pu&&!g.pl&&!(g.pt>0)){g.pt=.28;g.pl=1}if(!m.pu)g.pl=0}}
  else if(m.t=='p')netPlat(m);
  else if(m.t=='rnd'){NET.W=m.W||{};NET.rd=m.rd;finished=true;updMd3();const sc=md3Sc(),wn=m.w==NET.me?'Você':((NET.list||[]).find(p=>p.id==m.w)||{}).name||'Jogador';
   banner(m.done?'FIM DA PARTIDA!':'RODADA '+m.rd,(m.done?wn+' venceu a última rodada':wn+' venceu a rodada')+' · '+sc[0]+' x '+sc[1],m.done?2300:4200);
@@ -971,7 +974,7 @@ function shopGo(t){shopTab=t;setModel(null);$('#dcnt').classList.remove('hide');
  $('#stabs').innerHTML=tabsHtml([['dest','⭐','DESTAQUES'],['car','📦','CAIXAS'],['dia','💎','DIAMANTES']],t,'shopGo');
  const soon='<div class="soon"><div style="font-size:48px">🔒</div>EM BREVE</div>';
  const T={dest:['DESTAQUES DA BETA',pkHtml()],car:['CAIXAS',boxesHtml()],dia:['DIAMANTES','<div class="dscroll"><div class="dg">'+PACKS.map((p,i)=>`<div class="dc">${p[2]?`<span class="bd">${p[2]}</span>`:''}<div class="dt"><span class="di">${p[1]}</span><div><b>${fmt(p[0])}</b><small>DIAMANTES</small></div></div><button class="gb" onclick="getDia(${i})">GRÁTIS</button></div>`).join('')+'</div><div class="promo"><b>🎟️ CÓDIGO PROMOCIONAL</b><div class="pr"><input type="text" id="pcode" maxlength="16" placeholder="Digite o código" autocomplete="off" autocapitalize="characters"><button class="gb" onclick="redeem()">RESGATAR</button></div></div></div>']}[t];
- $('#sbody').className='shop';$('#sbody').innerHTML=`<div class="stitle">${T[0]}</div><div class="sc">${T[1]}</div>`}
+ $('#sbody').className='shop';$('#sbody').innerHTML=`<div class="stitle">${T[0]}</div><div class="sc">${T[1]}</div>`;if(t=='dest')xmasMount()}
 function dragonSlot(){let d;try{d=svgOf('dragon').replace('<svg ','<svg x="124" y="33" width="52" height="62" ')}catch(e){d='<text x="150" y="82" text-anchor="middle" font-size="44">🐉</text>'}
  return d+'<text x="150" y="110" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" stroke="#0006" stroke-width="3" paint-order="stroke">1%</text>'}
 function wheelHtml(){
@@ -1088,9 +1091,117 @@ function redeem(){const el=$('#pcode');const c=(el.value||'').trim().toUpperCase
  const id=PROMOS[c];if(!id){if(S.redeemed&&S.redeemed.includes(c)){toast('Você já usou esse código');return}if(NET.up){S.uid=S.uid||Math.random().toString(36).slice(2)+Date.now().toString(36);save();PCODE=c;netRaw({t:'promo',code:c,uid:S.uid})}else toast('Código inválido (sem conexão com o servidor)');return}
  if(S.owned.includes(id)){toast('Você já resgatou este código');el.value='';return}
  S.owned.push(id);S.equipped=id;save();setLobbySkin();refreshHud();el.value='';toast('🎉 Skin '+skinOf(id).name+' desbloqueada e equipada!')}
+// ---------- Capa animada do Pacote Natalino: cena 3D com os MODELOS DO PRÓPRIO JOGO (Papai Noel, Rena Natalina, Boneco de Neve) ----------
+const XM={ok:false,run:false,t:0,last:0,w:0,h:0};
+function xmasBuild(){
+ const sn=Math.sin,cv=document.createElement('canvas'),r=new THREE.WebGLRenderer({canvas:cv,antialias:true});r.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1.3,.1,120);
+ const Mx=(c,ro=.6)=>new THREE.MeshStandardMaterial({color:c,roughness:ro}),Bm=c=>new THREE.MeshBasicMaterial({color:c});
+ // céu noturno com estrelas
+ const bg=document.createElement('canvas');bg.width=256;bg.height=256;const bx=bg.getContext('2d'),gr=bx.createLinearGradient(0,0,0,256);
+ gr.addColorStop(0,'#070f4a');gr.addColorStop(.55,'#1c3cae');gr.addColorStop(1,'#5a86ea');bx.fillStyle=gr;bx.fillRect(0,0,256,256);
+ bx.fillStyle='#fff';for(let i=0;i<46;i++){bx.globalAlpha=.4+Math.random()*.6;bx.beginPath();bx.arc(Math.random()*256,Math.random()*130,Math.random()*1.3+.4,0,7);bx.fill()}
+ sc.background=new THREE.CanvasTexture(bg);sc.fog=new THREE.Fog(0x2f55c4,22,50);
+ // luzes
+ sc.add(new THREE.HemisphereLight(0xcfe0ff,0x6a6aa8,.95));
+ const sun=new THREE.DirectionalLight(0xfff0d2,.95);sun.position.set(5,10,9);sc.add(sun);
+ const rim=new THREE.DirectionalLight(0x7fa8ff,.45);rim.position.set(-8,5,-6);sc.add(rim);
+ const warm=new THREE.PointLight(0xffb866,1.1,12);warm.position.set(1,3.2,2.5);sc.add(warm);
+ // chão de neve
+ const gnd=new THREE.Mesh(new THREE.CircleGeometry(45,48),Mx(0xeaf3ff,.9));gnd.rotation.x=-Math.PI/2;sc.add(gnd);
+ [[-6,-4,3,.5,2],[6,-6,4,.6,2.6],[-1,-9,5,.7,2.4],[9,0,3,.45,2],[-9,2,3,.5,2.4]].forEach(a=>{const m=new THREE.Mesh(SPH,Mx(0xf4f9ff,.95));m.position.set(a[0],0,a[1]);m.scale.set(a[2],a[3],a[4]);sc.add(m)});
+ // árvores de Natal iluminadas
+ const blink=[],BC=[0xff4d4d,0xffd23f,0x4fc3ff,0x3bd16f,0xff8ad8];
+ const tree=(x,z,s)=>{const g=new THREE.Group(),gm=Mx(0x1d7a3a,.8),wm=Mx(0xffffff,.9);
+  const tk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.3,.7,8),Mx(0x6b4326));tk.position.y=.35;g.add(tk);
+  for(let i=0;i<4;i++){const rad=1.7-i*.38,h=1.5,ty=.9+i*.95,cn=new THREE.Mesh(new THREE.ConeGeometry(rad,h,14),gm);cn.position.y=ty;g.add(cn);
+   const cp=new THREE.Mesh(new THREE.ConeGeometry(rad*.55,h*.4,14),wm);cp.position.y=ty+h/2-.3;g.add(cp);
+   for(let k=0;k<5;k++){const a=Math.random()*6.28,f=.15+Math.random()*.5,rr=rad*(1-f)*1.03,b=new THREE.Mesh(SPH,Bm(BC[(i+k)%5]));b.scale.setScalar(.09);b.position.set(Math.cos(a)*rr,ty-h/2+f*h,sn(a)*rr);g.add(b);blink.push({m:b,p:Math.random()*6.28})}}
+  const st=new THREE.Mesh(new THREE.OctahedronGeometry(.28),Bm(0xffd23f));st.position.y=4.95;g.add(st);blink.push({m:st,p:0});
+  g.position.set(x,0,z);g.scale.setScalar(s);sc.add(g);return g};
+ [[-7,-7,1.3],[-3.6,-9,1.5],[3.4,-9.5,1.6],[7.2,-7.5,1.3],[10.5,-4,1.1],[-10.5,-4,1.1],[0,-13,1.8]].forEach(a=>tree(a[0],a[1],a[2]));
+ // cabana com janelas acesas
+ const cab=new THREE.Group(),lg=Mx(0x7a4a26,.9);
+ const cm=new THREE.Mesh(rbox(3.4,2.2,2.6,.1),lg);cm.position.y=1.1;cab.add(cm);
+ [-1,1].forEach(sd=>{const rf=new THREE.Mesh(new THREE.BoxGeometry(2.4,.28,3.0),Mx(0xffffff,.9));rf.position.set(sd*.95,2.55,0);rf.rotation.z=-sd*.62;cab.add(rf)});
+ [-.9,.9].forEach(x=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(.7,.7),Bm(0xffd36a));w.position.set(x,1.2,1.32);cab.add(w)});
+ cab.position.set(-9.2,0,-8);cab.rotation.y=.4;sc.add(cab);
+ // bengalas doces
+ [[-4.4,-1.6,.15],[-3.9,-2.1,-.1]].forEach(a=>{const g=new THREE.Group(),cm2=Mx(0xffffff,.4),rm=Mx(0xe02424,.4);
+  const sh=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,1.6,10),cm2);sh.position.y=.8;g.add(sh);
+  for(let i=0;i<5;i++){const rg=new THREE.Mesh(new THREE.TorusGeometry(.11,.04,6,12),rm);rg.rotation.x=Math.PI/2;rg.position.y=.2+i*.32;g.add(rg)}
+  const hk=new THREE.Mesh(new THREE.TorusGeometry(.32,.11,8,16,Math.PI),rm);hk.position.set(.32,1.6,0);g.add(hk);
+  g.position.set(a[0],0,a[1]);g.rotation.z=a[2];sc.add(g)});
+ // fio de luzes natalinas ao fundo
+ for(let i=0;i<22;i++){const u=i/21,b=new THREE.Mesh(SPH,Bm(BC[i%5]));b.scale.setScalar(.11);b.position.set(-8+u*16,3.5-Math.sin(u*Math.PI)*.9,-6.2);sc.add(b);blink.push({m:b,p:i*1.1})}
+ // ---- modelos que JÁ EXISTEM no jogo ----
+ const SD=makeBoxer(skinOf('santa')),DR=makeBoxer(skinOf('reindeer')),SM=makeBoxer(skinOf('snowman'));
+ // trenó vermelho e dourado
+ const gold=Mx(0xffc928,.35),red=Mx(0xd62d2d,.5),dred=Mx(0x9c1c1c,.6),sl=new THREE.Group();
+ const add=(g,m,x,y,z,p=sl)=>{const q=new THREE.Mesh(g,m);q.position.set(x,y,z);p.add(q);return q};
+ add(rbox(1.9,.6,3.6,.22),red,0,.7,0);
+ add(rbox(.24,.75,3.4,.1),red,.83,1.18,0);add(rbox(.24,.75,3.4,.1),red,-.83,1.18,0);
+ add(rbox(.34,.14,3.5,.07),gold,.83,1.6,0);add(rbox(.34,.14,3.5,.07),gold,-.83,1.6,0);
+ add(rbox(1.9,.95,.3,.12),red,0,1.15,1.7);add(rbox(2.0,.14,.4,.07),gold,0,1.62,1.7);
+ add(rbox(1.9,1.7,.36,.18),red,0,1.5,-1.72);add(rbox(2.0,.16,.46,.08),gold,0,2.38,-1.72);
+ add(rbox(1.5,.12,2.8,.05),dred,0,1.03,0);
+ [-.8,.8].forEach(x=>{const pts=[[-2.3,.55],[-2.1,.2],[-1,.16],[1.6,.16],[2.15,.3],[2.45,.7],[2.3,1.1],[2.0,1.15]].map(a=>new THREE.Vector3(x,a[1],a[0]));
+  sl.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,.09,8),gold));
+  [-1.1,0,1.1].forEach(z=>add(rbox(.14,.34,.16,.05),gold,x,.38,z))});
+ // coroa de Natal no lado do trenó
+ const wr=add(new THREE.TorusGeometry(.3,.09,10,24),Mx(0x1f8a3a,.8),.97,1.15,-.1);wr.rotation.y=Math.PI/2;
+ [-.15,.15].forEach(dz=>{const lp=add(SPH,red,1.02,.9,-.1+dz);lp.scale.set(.06,.1,.14)});add(SPH,red,1.03,.9,-.1).scale.setScalar(.07);
+ // presentos
+ const gift=(w,h,d,c,rb,x,y,z,ry)=>{const g=new THREE.Group(),rm=Mx(rb,.35);g.position.set(x,y,z);g.rotation.y=ry||0;
+  g.add(new THREE.Mesh(rbox(w,h,d,.07),Mx(c,.5)),new THREE.Mesh(new THREE.BoxGeometry(w*1.02,h*1.02,.13),rm),new THREE.Mesh(new THREE.BoxGeometry(.13,h*1.02,d*1.02),rm));
+  [-.12,.12].forEach(dx=>{const b=new THREE.Mesh(SPH,rm);b.scale.set(.14,.1,.1);b.position.set(dx,h/2+.07,0);g.add(b)});sl.add(g);return g};
+ gift(.8,.75,.8,0x1f9a45,0xffc928,.38,1.09+.375,-1.18);gift(.75,.65,.75,0xd62d2d,0xffd84a,-.42,1.09+.325,-1.2,.3);
+ gift(.5,.5,.5,0xffd23f,0x2a7bff,.38,1.09+.75+.25,-1.18,.5);gift(.5,.5,.5,0x3b82f6,0xffffff,-.42,1.09+.65+.25,-1.2,-.4);gift(.42,.4,.42,0x9b59d6,0xffd23f,-.45,1.09+.2,.95,.5);
+ // Papai Noel (modelo original) sentado no trenó
+ SD.root.position.set(0,.5,-.3);sl.add(SD.root);
+ sl.position.set(2.2,0,-1.2);sl.rotation.y=-.8;sc.add(sl);
+ // rena (modelo original "Rena Natalina") puxando o trenó
+ DR.root.position.set(-1.4,0,2.3);DR.root.rotation.y=-.8;DR.root.scale.setScalar(1.05);sc.add(DR.root);
+ SM.root.position.set(7.2,0,-3);SM.root.rotation.y=-.5;SM.root.scale.setScalar(.95);sc.add(SM.root);
+ // cordas do trenó
+ sl.updateMatrixWorld(true);
+ [-.45,.45].forEach(sd=>{const a=sl.localToWorld(new THREE.Vector3(sd,1.0,1.9)),th=-.8,b=new THREE.Vector3(-1.4+Math.cos(th)*sd*1.1-Math.sin(th)*.1,1.0,2.3-Math.sin(th)*sd*1.1-Math.cos(th)*.1),m=a.clone().add(b).multiplyScalar(.5);m.y-=.22;
+  sc.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a,m,b]),16,.045,6),Mx(0x6b3f1d,.8)))});
+ // neve caindo
+ const N=420,pp=new Float32Array(N*3),ph=new Float32Array(N),vv=new Float32Array(N);
+ for(let i=0;i<N;i++){pp[i*3]=(Math.random()-.5)*30;pp[i*3+1]=Math.random()*14;pp[i*3+2]=-14+Math.random()*26;ph[i]=Math.random()*6.28;vv[i]=.7+Math.random()*1.1}
+ const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+ const dc=document.createElement('canvas');dc.width=dc.height=32;const dx=dc.getContext('2d'),dg=dx.createRadialGradient(16,16,0,16,16,16);dg.addColorStop(0,'rgba(255,255,255,1)');dg.addColorStop(.5,'rgba(255,255,255,.85)');dg.addColorStop(1,'rgba(255,255,255,0)');dx.fillStyle=dg;dx.fillRect(0,0,32,32);
+ const snow=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.24,map:new THREE.CanvasTexture(dc),transparent:true,depthWrite:false,sizeAttenuation:true,fog:false}));snow.frustumCulled=false;sc.add(snow);
+ Object.assign(XM,{cv,r,sc,cam,SD,DR,SM,sl,blink,snow,pp,ph,vv,N,ok:true});
+}
+function xmasResize(){
+ if(!XM.ok)return;const h=XM.cv.parentNode;if(!h)return;const w=h.clientWidth||360,hh=h.clientHeight||260;XM.w=w;XM.h=hh;XM.r.setSize(w,hh,false);
+ const a=w/hh,cam=XM.cam,tg=new THREE.Vector3(.9,1.75,.2),fv=cam.fov*Math.PI/180,d=Math.max(5.6/2/Math.tan(fv/2),9.8/2/(Math.tan(fv/2)*a));
+ cam.aspect=a;cam.position.set(tg.x+d*.12,tg.y+d*.2,tg.z+d*.97);cam.lookAt(tg);cam.updateProjectionMatrix()}
+function xmasLoop(n){
+ if(!XM.run)return;const h=XM.cv.parentNode,sc0=$('#scr');
+ if(!h||!h.isConnected||!sc0||sc0.classList.contains('hide')){XM.run=false;return}
+ requestAnimationFrame(xmasLoop);const dt=Math.min((n-XM.last)/1000,.05);XM.last=n;if(!(dt>0))return;
+ if(h.clientWidth!==XM.w||h.clientHeight!==XM.h)xmasResize();
+ const t=XM.t+=dt,sn=Math.sin;
+ pose(XM.SD,'sit',t,dt);                        // Papai Noel sentado, acenando (mão sobe e desce)
+ pose(XM.DR,'walk',t*.5,dt);                    // rena puxando o trenó
+ XM.DR.hg.rotation.y=.3+sn(t*2.4)*.6;XM.DR.hg.rotation.z=sn(t*2.4+1.5)*.1;   // balança a cabeça de um lado pro outro
+ pose(XM.SM,'idle',t,dt);
+ XM.sl.position.y=sn(t*2.2)*.04;XM.sl.rotation.z=sn(t*1.7)*.015;
+ XM.blink.forEach(b=>b.m.scale.setScalar((b.m.geometry.type=='OctahedronGeometry'?1:.09)*(.8+.45*Math.max(0,sn(t*3+b.p)))));
+ const pp=XM.pp;for(let i=0;i<XM.N;i++){pp[i*3+1]-=XM.vv[i]*dt;pp[i*3]+=sn(t*.8+XM.ph[i])*.45*dt;if(pp[i*3+1]<0){pp[i*3+1]=14;pp[i*3]=(Math.random()-.5)*30}}
+ XM.snow.geometry.attributes.position.needsUpdate=true;
+ XM.r.render(XM.sc,XM.cam)}
+function xmasMount(){
+ const h=$('#xmh');if(!h)return;
+ try{if(!XM.ok)xmasBuild();while(h.firstChild)h.removeChild(h.firstChild);h.appendChild(XM.cv);xmasResize();
+  if(!XM.run){XM.run=true;XM.last=performance.now();requestAnimationFrame(xmasLoop)}}
+ catch(e){console.warn('capa 3D indisponível',e)}}
 const SANTA_PRICE=1500;
 function pkHtml(){const own=S.owned.includes('santa');
- return `<div class="pk"><span class="bd">-25%</span><div class="pkimg">${santaSvg()}</div><div class="pkinfo"><div class="pkn">PACOTE NATALINO</div><span class="rar leg">LENDÁRIA</span><div class="pkd">Skin exclusiva: Papai Noel</div><div class="pkp"><s>💎 ${fmt(2000)}</s><b>💎 ${fmt(SANTA_PRICE)}</b></div>${own?'<button class="gb dn">COMPRADO ✔</button>':'<button class="gb" onclick="buySanta()">COMPRAR</button>'}</div></div>`}
+ return `<div class="pk"><span class="bd">-25%</span><div class="pkimg" id="xmh">${santaSvg()}</div><div class="pkinfo"><div class="pkn">PACOTE NATALINO</div><span class="rar leg">LENDÁRIA</span><div class="pkd">Skin exclusiva: Papai Noel</div><div class="pkp"><s>💎 ${fmt(2000)}</s><b>💎 ${fmt(SANTA_PRICE)}</b></div>${own?'<button class="gb dn">COMPRADO ✔</button>':'<button class="gb" onclick="buySanta()">COMPRAR</button>'}</div></div>`}
 function buySanta(){if(S.owned.includes('santa'))return;if(S.dia<SANTA_PRICE){toast('Faltam '+fmt(SANTA_PRICE-S.dia)+' diamantes! Pegue na aba DIAMANTES');return}
  S.dia-=SANTA_PRICE;S.owned.push('santa');S.equipped='santa';save();setLobbySkin();refreshHud();toast('🎅 Pacote Natalino comprado e equipado!');shopGo('dest')}
 function lockedSkin(id){const k=skinOf(id);toast('🔒 '+k.name+' ('+k.rar+') — abra caixas na loja para ganhar')}
