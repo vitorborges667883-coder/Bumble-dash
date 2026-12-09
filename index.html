@@ -254,18 +254,19 @@ body.pbg{background:repeating-conic-gradient(from 8deg at 30% 55%,#ffffff1c 0 1.
 #cg0 .t1.on{border-color:#ffd23f;box-shadow:0 0 0 2px #ffd23f55}
 #cg0 .t1.on img{opacity:1}
 #cg0 .t1.on:after{content:"✔";position:absolute;right:5px;top:4px;background:#ffd23f;color:#4a2b00;border-radius:50%;width:20px;height:20px;font:900 13px/20px system-ui;text-align:center}
-#cg0 .pn{background:#10206acc;border:2px solid #ffffff22;border-radius:12px;padding:10px 14px;margin-top:6px;overflow:auto;flex:1;min-height:0}
+#cg0 .pn{display:block;position:relative;background:#10206acc;border:2px solid #ffffff22;border-radius:12px;padding:10px 14px;margin-top:6px;overflow:auto;flex:1;min-height:0}
 #cg0 .lb{font:900 clamp(13px,3.4vh,17px) system-ui}
 #cg0 .ls{font:700 clamp(10px,2.6vh,12px) system-ui;color:#b9c8ff;margin-bottom:6px}
 #cg0 .sl{display:flex;align-items:center;gap:12px}
 #cg0 .nb{min-width:52px;text-align:center;background:#0a1a5a;border:2px solid #4a7bff;border-radius:8px;padding:6px 8px;font:900 clamp(18px,5vh,26px) system-ui}
 #cg0 input[type=range]{flex:1;accent-color:#ffd23f;height:28px}
-#cg0 .em{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;border:3px solid #4a7bff;border-radius:10px;padding:8px 10px;background:linear-gradient(#2d6bff,#1b49c8);color:#fff;cursor:pointer;text-align:left;margin-top:6px}
-#cg0 .em .ic{font-size:clamp(22px,6vh,32px)}
-#cg0 .em b{display:block;font:900 clamp(13px,3.4vh,17px) system-ui}
-#cg0 .em small{font:900 clamp(9px,2.4vh,12px) system-ui;color:#7dff9e}
-#cg0 .em.off{background:linear-gradient(#6a6a85,#47475f);border-color:#8a8aa5}
-#cg0 .em.off small{color:#ff8a8a}
+#cg0 .cgs{position:relative;display:flex;flex:none;flex-direction:row;align-items:center;gap:10px;width:100%;max-width:300px;height:auto;min-height:0;box-sizing:border-box;border:3px solid #4a7bff;border-radius:10px;padding:8px 12px;margin-top:6px;background:linear-gradient(#2d6bff,#1b49c8);color:#fff;cursor:pointer;text-align:left;-webkit-appearance:none;appearance:none;font-family:system-ui}
+#cg0 .cgs.off{background:linear-gradient(#6a6a85,#47475f);border-color:#8a8aa5}
+#cg0 .cgs .cgi{position:static;flex:none;font-size:28px;line-height:1}
+#cg0 .cgs .cgt{position:static;display:flex;flex-direction:column;align-items:flex-start}
+#cg0 .cgs .cgn1{position:static;display:block;font:900 16px system-ui;line-height:1.1}
+#cg0 .cgs .cgn2{position:static;display:block;font:900 11px system-ui;color:#7dff9e}
+#cg0 .cgs.off .cgn2{color:#ff9a9a}
 #cg0 .ab{display:flex;gap:10px;margin-top:8px;flex:none}
 #cg0 .ab button{flex:1;border:0;border-radius:8px;padding:clamp(10px,3vh,16px) 8px;font:900 clamp(14px,3.8vh,20px) system-ui;cursor:pointer}
 #cg0 .ab .rs{background:linear-gradient(#3b8bff,#1a5fd8);color:#fff;box-shadow:0 4px 0 #0c2a7a}
@@ -1099,7 +1100,7 @@ function cgDraw(){
     <div class="lb">JOGADORES</div><div class="ls">Arraste para escolher quantos podem entrar</div>
     <div class="sl"><div class="nb" id="cgn">${CUS.max}</div><input type="range" id="cgr" min="1" max="32" step="1" value="${CUS.max}" oninput="cgMax(this.value)"></div>
     <div class="lb" style="margin-top:12px">EMOTES</div><div class="ls">Toque para liberar ou bloquear</div>
-    <button class="em ${CUS.punch?'':'off'}" id="cgp" onclick="cgPunch()"><span class="ic">🥊</span><span><b>SOCO</b><small>${CUS.punch?'LIBERADO':'BLOQUEADO'}</small></span></button>
+    <button type="button" class="cgs ${CUS.punch?'':'off'}" id="cgp" onclick="cgPunch()"><span class="cgi">🥊</span><span class="cgt"><span class="cgn1">SOCO</span><span class="cgn2">${CUS.punch?'LIBERADO':'BLOQUEADO'}</span></span></button>
    </div>
    <div class="ab"><button class="rs" onclick="cgReset()">RESTAURAR</button><button class="go" onclick="createRoom()">CRIAR SALA</button></div>
   </div></div>`;
