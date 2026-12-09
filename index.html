@@ -751,7 +751,7 @@ function groundAt(x,z,y){let b=-Infinity;for(const p of plats){if(p.dead)continu
 const grounded=()=>G.y<=groundAt(G.x,G.z,G.y)+.02&&G.vy<=0;
 function doJump(){if(G.ko>0||G.dead||NET.wait)return;if(grounded()){G.vy=10;S.jumps++}}
 function doDash(){if(G.ko>0||G.dead||NET.wait||G.y<-.4||G.dash>0||G.dashed||grounded())return;G.dashed=true;G.dash=.25;S.dashes++}
-function pressPunch(){if(HE||mode!='game'||!$('#modal').classList.contains('hide')||G.pc>0||G.stun>0||G.ko>0||G.dead||finished||NET.wait)return;if(NET.on&&NET.punch===false){toast('🚫 Soco desativado nesta sala');return}G.pc=.7;G.punch=.28;
+function pressPunch(){if(HE||mode!='game'||!$('#modal').classList.contains('hide')||G.pc>0||G.stun>0||G.ko>0||G.dead||finished||NET.wait)return;if(NET.on&&NET.punch===false){toast('🚫 Soco desativado nesta sala');return}G.pc=.7;G.punch=.28;G.fist=1.1;
  if(!NET.on)return;let best=null,bd=9;for(const id in NET.gh){const g=NET.gh[id],dx=g.x-G.x,dz=g.z-G.z,d=Math.hypot(dx,dz);let da=Math.atan2(dx,dz)-G.face;da=Math.abs(Math.atan2(Math.sin(da),Math.cos(da)));if(d<2.7&&da<1.05&&Math.abs(g.y-G.y)<2&&d<bd){bd=d;best=id}}
  if(best)netSend({t:'hit',to:+best})}
 function pressJump(){if(HE||mode!='game'||!$('#modal').classList.contains('hide'))return;const n=performance.now();if(grounded())doJump();else doDash();G.lj=n}
@@ -882,7 +882,7 @@ function netMsg(m){
  else if(m.t=='full')toast('Sala cheia')
  else if(m.t=='add')netAdd(m);
  else if(m.t=='del')netDel(m.id);
- else if(m.t=='s'){const g=NET.gh[m.id];if(g){g.x=m.x;g.y=m.y;g.z=m.z;g.f=m.f;g.st=m.st;g.pk=m.pk;if(m.pu&&!g.pl&&!(g.pt>0)){g.pt=.28;g.pl=1}if(!m.pu)g.pl=0}}
+ else if(m.t=='s'){const g=NET.gh[m.id];if(g){g.x=m.x;g.y=m.y;g.z=m.z;g.f=m.f;g.st=m.st;g.pk=m.pk;if(m.pu&&!g.pl&&!(g.pt>0)){g.pt=.28;g.pl=1;g.fist=1.1}if(!m.pu)g.pl=0}}
  else if(m.t=='p')netPlat(m);
  else if(m.t=='rnd'){NET.W=m.W||{};NET.rd=m.rd;finished=true;updMd3();const sc=md3Sc(),wn=m.w==NET.me?'Você':((NET.list||[]).find(p=>p.id==m.w)||{}).name||'Jogador';
   banner(m.done?'FIM DA PARTIDA!':'RODADA '+m.rd,(m.done?wn+' venceu a última rodada':wn+' venceu a rodada')+' · '+sc[0]+' x '+sc[1],m.done?2300:4200);
