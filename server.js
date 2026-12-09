@@ -10,7 +10,16 @@ const VF=path.join(__dirname,'ver.json');let VER=[];try{VER=JSON.parse(fs.readFi
 const saveC=()=>{try{fs.writeFileSync(FILE,JSON.stringify(CODES));fs.writeFileSync(VF,JSON.stringify(VER))}catch{}};
 const cl=v=>String(v||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
 const mkc=(k,v,max)=>({k:k==='skin'?'skin':'gem',v:k==='skin'?String(v).slice(0,30):Math.min(Math.max(Math.floor(n(v)),1),1000000),max:Math.max(0,Math.floor(n(max))),used:0,by:[]});
-const srv=http.createServer((q,r)=>{r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});r.end(fs.readFileSync(path.join(__dirname,'index.html')))});
+// arquivos extras para virar app (APK pelo PWABuilder): manifesto, service worker e ícones
+const ICONS=require('./icons.js');
+const STATIC={'/manifest.webmanifest':['application/manifest+json','manifest.webmanifest','no-cache'],'/sw.js':['text/javascript','sw.js','no-cache'],'/icon-192.png':['image/png',ICONS.i192,'public,max-age=86400'],'/icon-512.png':['image/png',ICONS.i512,'public,max-age=86400'],'/icon-maskable-512.png':['image/png',ICONS.m512,'public,max-age=86400']};
+const srv=http.createServer((q,r)=>{
+ const u=String(q.url||'/').split('?')[0];
+ // para o APK abrir sem barra do navegador: cole o JSON do PWABuilder na variável ASSETLINKS no Render
+ if(u==='/.well-known/assetlinks.json'&&process.env.ASSETLINKS){r.writeHead(200,{'Content-Type':'application/json'});return r.end(process.env.ASSETLINKS)}
+ const st=STATIC[u];
+ if(st){try{const d=Buffer.isBuffer(st[1])?st[1]:fs.readFileSync(path.join(__dirname,st[1]));r.writeHead(200,{'Content-Type':st[0],'Cache-Control':st[2]});return r.end(d)}catch{r.writeHead(404);return r.end()}}
+ r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});r.end(fs.readFileSync(path.join(__dirname,'index.html')))});
 const wss=new WebSocketServer({server:srv}),rooms={};let nid=1;
 const mk=()=>Array.from({length:8},()=>Math.random()*5|0);
 const send=(w,o)=>{if(w.readyState===1)w.send(JSON.stringify(o))};

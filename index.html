@@ -2,6 +2,10 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bumble Dash</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#123a9e">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="claude:search" content="Jogo 3D de plataforma em HTML chamado Bumble Dash, com visual natalino. Você controla o personagem na tela, com botões e visual colorido em céu azul. Funciona no navegador do celular e do computador.">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
 <style>
@@ -1146,4 +1150,5 @@ function loop(n){requestAnimationFrame(loop);const raw=(n-last)/1000;let dt=Math
  }else if(modal.classList.contains('hide'))step(dt,T,NET.wait);else if(NET.on)step(dt,T,true);
  R.render(scene,cam)}
 refreshHud();requestAnimationFrame(loop);
-</script></body></html>
+</script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
+</body></html>
