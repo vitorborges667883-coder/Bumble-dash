@@ -12,6 +12,25 @@ html,body{height:100%;margin:0;overflow:hidden;background:radial-gradient(ellips
 #ui *{pointer-events:auto}
 .hide{display:none!important}
 #hedit{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;background:#000b;padding:8px 12px;border-radius:14px;z-index:30;pointer-events:auto;font:800 13px system-ui;color:#fff}.hed{outline:3px dotted #fffa;outline-offset:6px}.hsel{outline:4px dashed #ffe45e;outline-offset:6px}
+#grp{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(#3563d6,#1b3a98);color:#fff;font-family:system-ui;font-weight:900;user-select:none;-webkit-user-select:none}
+#grp .gh{position:relative;display:flex;align-items:center;justify-content:center;height:46px;flex:none}
+#grp h1{margin:0;font-size:32px;text-shadow:0 3px 0 #0a1c5a,0 0 6px #0a1c5a}
+#grp .sair{position:absolute;left:0;top:3px;background:#e53a2a;border:3px solid #fff;border-radius:8px;padding:6px 20px;font:900 20px system-ui;color:#fff;box-shadow:0 3px 0 #8f1c12;cursor:pointer}
+#grp .gm{flex:1;display:flex;gap:12px;min-height:0;margin-top:8px}
+#grp .pl{flex:1;display:flex;flex-direction:column;min-height:0;background:#0d2b78cc;border-radius:10px}
+#grp .plh{display:flex;justify-content:space-between;padding:9px 14px;font-size:19px;border-bottom:2px solid #ffffff22}
+#grp .pr{text-align:right;padding:4px 18px 0;font-size:13px;color:#cfe0ff}
+#grp .plb{flex:1;overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+#grp .row{display:flex;align-items:center;gap:10px;background:#1a3c9a;border-radius:8px;padding:9px 14px;font-size:18px}
+#grp .row b{flex:1;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#grp .kick{background:#e53a2a;border:2px solid #fff;border-radius:8px;padding:5px 10px;font:900 13px system-ui;color:#fff;cursor:pointer}
+#grp .cd{width:250px;flex:none}
+#grp .cdp{background:#0d2b78;border-radius:22px;padding:9px 14px;font-size:15px;text-align:center;white-space:nowrap}
+#grp .cdp b{color:#ffb21a;font-size:19px;margin-left:6px}
+#grp .gb{flex:none;display:flex;gap:12px;align-items:stretch;margin-top:8px}
+#grp .gi{flex:1;display:flex;align-items:center;justify-content:center;background:#0d2b78cc;border-radius:10px;padding:10px 14px;font-size:14px;color:#cfe0ff;text-align:center}
+#grp .gjog{background:#ffb21a;border:3px solid #fff;border-radius:10px;padding:10px 34px;font:900 26px system-ui;color:#4a2b00;box-shadow:0 4px 0 #b87300;cursor:pointer}
+#grp .gjog.off{background:#5a6ca8;color:#dfe8ff;box-shadow:0 4px 0 #3a4a80;font-size:17px}
 .btn{border:0;border-radius:18px;padding:14px 16px;font:900 17px system-ui;color:#fff;background:#3b6cff;box-shadow:0 5px 0 #1e3fa8;cursor:pointer}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #1e3fa8}
 .btn.y{background:#ffb400;color:#4a2b00;box-shadow:0 6px 0 #b87300;font-size:24px;padding:18px 26px}
@@ -201,6 +220,7 @@ body.pbg{background:repeating-conic-gradient(from 8deg at 30% 55%,#ffffff1c 0 1.
   <button id="dsb">DASH</button><button id="pb" aria-label="Soco"><svg viewBox="0 0 100 100"><g stroke="#2a0a1a" stroke-width="5" stroke-linejoin="round"><path d="M62 36l15 4-3 32-15-3z" fill="#ff3b5c"/><rect x="16" y="28" width="52" height="44" rx="17" fill="#ffb877"/><path d="M10 14l11 8-8 7zM78 8l-5 13 11-3z" fill="#ffd400" stroke-width="3"/></g><path d="M34 38v20M46 36v22M58 38v18" stroke="#b5502a" stroke-width="4" stroke-linecap="round" fill="none"/></svg></button>
  </div>
  <div id="scr" class="hide"><button id="back" class="btn" onclick="closeScr()">⬅</button><div id="dcnt" class="hide">💎 <b id="dn"></b><button onclick="shopGo('dia')">+</button></div><div id="stabs"></div><div id="sbody"></div></div>
+ <div id="grp" class="hide"><div class="gh"><button class="sair" onclick="backLobby()">Sair</button><h1>Grupo</h1></div><div class="gm"><div class="pl"><div class="plh"><span>Jogadores</span><span id="gcnt"></span></div><div class="pr">Pronto</div><div class="plb" id="gpl"></div></div><div class="cd"><div class="cdp">Código de sala: <b id="gcode"></b></div></div></div><div class="gb"><div class="gi" id="ginfo"></div><button class="gjog" id="gplay" onclick="netSend({t:'start'})">Jogar</button><button class="gjog off" id="gwait" disabled>Aguardando o líder…</button></div></div>
  <div id="modal" class="hide"><div class="card"><h2 id="mt"></h2><div id="mb"></div><button class="btn r" style="width:100%;margin-top:8px" onclick="closeM()">Fechar</button></div></div>
 </div>
 
@@ -707,7 +727,11 @@ function updFx(f,stun,fist,t){if(!f)return;f.st.forEach((s,i)=>{s.visible=stun>0
 function punchArm(b,left){const k=Math.sin((1-left/.28)*Math.PI);b.aR.rotation.x=b.aR.rotation.x*(1-k)-1.6*k;b.aR.rotation.z*=(1-k);b.rig.rotation.x+=.3*k}
 // ---------- Online ----------
 const NET={ws:null,on:false,up:false,n:0,r:0,gh:{},t:0,wait:false,room:'',rn:1,rmax:32,rmin:1};
-function drawRoom(){const b=$('#roomb');if(!b)return;if(!NET.on){b.style.display='none';return}b.style.display='block';b.textContent='Sala '+NET.room+' · '+NET.rn+'/'+NET.rmax+(NET.wait?' · Aguardando '+NET.rn+'/'+NET.rmin+' pra começar':'')}
+function drawGroup(){const g=$('#grp');if(!g)return;const show=NET.on&&NET.wait;g.classList.toggle('hide',!show);if(!show)return;const L=NET.list||[],im=NET.host==NET.me,ck='<svg viewBox="0 0 24 24" width="28" height="28"><path d="M3 13l6 6L21 6" fill="none" stroke="#3ddc4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ $('#gcnt').textContent=L.length+'/'+NET.rmax;$('#gcode').textContent=NET.room;
+ $('#gpl').innerHTML=L.map(p=>`<div class="row"><b>${nameH(p.name)}${p.id==NET.host?' (Anfitrião)':''}</b>${im&&p.id!=NET.me?`<button class="kick" onclick="netSend({t:'kick',id:${p.id}})">Expulsar</button>`:''}${ck}</div>`).join('');
+ $('#gplay').style.display=im?'':'none';$('#gwait').style.display=im?'none':'';$('#ginfo').textContent=im?'Quando todo mundo entrar, toque em Jogar':'Seu grupo entrará na partida quando o líder iniciar'}
+function drawRoom(){drawGroup();const b=$('#roomb');if(!b)return;if(!NET.on||NET.wait){b.style.display='none';return}b.style.display='block';b.textContent='Sala '+NET.room+' · '+NET.rn+'/'+NET.rmax}
 function netRaw(o){if(NET.ws&&NET.ws.readyState==1)NET.ws.send(JSON.stringify(o))}
 function netSend(o){if(NET.on)netRaw(o)}
 function updNet(){const b=$('#onb');if(b)b.textContent=NET.up?'🌐 ONLINE · '+NET.n:'🌐 ONLINE…'}
@@ -738,7 +762,9 @@ function netMsg(m){
   if(m.to==NET.me){if(!(G.ko>0)){const f=fr||{x:G.x-Math.sin(G.face),z:G.z-Math.cos(G.face)},dx=G.x-f.x,dz=G.z-f.z,d=Math.hypot(dx,dz)||1,nx=dx/d,nz=dz/d;
    G.stun=2.1;G.ko=1.7;G.dash=0;G.dance=false;G.vx=G.vz=0;G.vy=Math.max(G.vy,5);G.kd=(nx*Math.sin(G.face)+nz*Math.cos(G.face))<0?-1:1;G.kx=nx*18;G.kz=nz*18}}else{const v=NET.gh[m.to];if(v)v.stun=2.1}}
  else if(m.t=='hi'){NET.me=m.me;setMap(m.map||'plataforma');startGame();NET.on=true;NET.room=m.room;NET.rn=m.players.length+1;NET.rmax=m.max;NET.rmin=m.min;NET.wait=!m.started;newMatch(m.seq);m.plats.forEach(netPlat);m.players.forEach(netAdd);drawRoom();toast('Sala '+m.room+(m.started?'':' · aguardando jogadores'))}
- else if(m.t=='room'){const was=NET.wait;NET.rn=m.n;NET.rmax=m.max;NET.rmin=m.min;NET.wait=!m.started;drawRoom();if(was&&!NET.wait)toast('Todos aqui! Partida começou!')}
+ else if(m.t=='room'){const was=NET.wait;NET.rn=m.n;NET.rmax=m.max;NET.rmin=m.min;NET.host=m.host;NET.list=m.list||[];NET.wait=!m.started;drawRoom();if(was&&!NET.wait)toast('Todos aqui! Partida começou!')}
+ else if(m.t=='kicked'){backLobby();toast('Você foi expulso do grupo')}
+ else if(m.t=='banned')toast('Você foi expulso deste grupo')
  else if(m.t=='noroom')toast('Sala não encontrada. Confira o código')
  else if(m.t=='full')toast('Sala cheia')
  else if(m.t=='add')netAdd(m);
