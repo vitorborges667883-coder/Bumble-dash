@@ -1126,7 +1126,7 @@ function xmasBuild(){
  const bg=document.createElement('canvas');bg.width=256;bg.height=256;const bx=bg.getContext('2d'),gr=bx.createLinearGradient(0,0,0,256);
  gr.addColorStop(0,'#070f4a');gr.addColorStop(.55,'#1c3cae');gr.addColorStop(1,'#5a86ea');bx.fillStyle=gr;bx.fillRect(0,0,256,256);
  bx.fillStyle='#fff';for(let i=0;i<46;i++){bx.globalAlpha=.4+Math.random()*.6;bx.beginPath();bx.arc(Math.random()*256,Math.random()*130,Math.random()*1.3+.4,0,7);bx.fill()}
- sc.background=new THREE.CanvasTexture(bg);sc.fog=new THREE.Fog(0x2f55c4,22,50);
+ sc.background=new THREE.CanvasTexture(bg);sc.fog=new THREE.Fog(0x2f55c4,24,52);
  // luzes
  sc.add(new THREE.HemisphereLight(0xcfe0ff,0x6a6aa8,.95));
  const sun=new THREE.DirectionalLight(0xfff0d2,.95);sun.position.set(5,10,9);sc.add(sun);
@@ -1134,31 +1134,34 @@ function xmasBuild(){
  const warm=new THREE.PointLight(0xffb866,1.1,12);warm.position.set(1,3.2,2.5);sc.add(warm);
  // chão de neve
  const gnd=new THREE.Mesh(new THREE.CircleGeometry(45,48),Mx(0xeaf3ff,.9));gnd.rotation.x=-Math.PI/2;sc.add(gnd);
- [[-6,-4,3,.5,2],[6,-6,4,.6,2.6],[-1,-9,5,.7,2.4],[9,0,3,.45,2],[-9,2,3,.5,2.4]].forEach(a=>{const m=new THREE.Mesh(SPH,Mx(0xf4f9ff,.95));m.position.set(a[0],0,a[1]);m.scale.set(a[2],a[3],a[4]);sc.add(m)});
- // árvores de Natal iluminadas
- const blink=[],BC=[0xff4d4d,0xffd23f,0x4fc3ff,0x3bd16f,0xff8ad8];
- const tree=(x,z,s)=>{const g=new THREE.Group(),gm=Mx(0x1d7a3a,.8),wm=Mx(0xffffff,.9);
-  const tk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.3,.7,8),Mx(0x6b4326));tk.position.y=.35;g.add(tk);
-  for(let i=0;i<4;i++){const rad=1.7-i*.38,h=1.5,ty=.9+i*.95,cn=new THREE.Mesh(new THREE.ConeGeometry(rad,h,14),gm);cn.position.y=ty;g.add(cn);
-   const cp=new THREE.Mesh(new THREE.ConeGeometry(rad*.55,h*.4,14),wm);cp.position.y=ty+h/2-.3;g.add(cp);
-   for(let k=0;k<5;k++){const a=Math.random()*6.28,f=.15+Math.random()*.5,rr=rad*(1-f)*1.03,b=new THREE.Mesh(SPH,Bm(BC[(i+k)%5]));b.scale.setScalar(.09);b.position.set(Math.cos(a)*rr,ty-h/2+f*h,sn(a)*rr);g.add(b);blink.push({m:b,p:Math.random()*6.28})}}
-  const st=new THREE.Mesh(new THREE.OctahedronGeometry(.28),Bm(0xffd23f));st.position.y=4.95;g.add(st);blink.push({m:st,p:0});
-  g.position.set(x,0,z);g.scale.setScalar(s);sc.add(g);return g};
- [[-7,-7,1.3],[-3.6,-9,1.5],[3.4,-9.5,1.6],[7.2,-7.5,1.3],[10.5,-4,1.1],[-10.5,-4,1.1],[0,-13,1.8]].forEach(a=>tree(a[0],a[1],a[2]));
- // cabana com janelas acesas
- const cab=new THREE.Group(),lg=Mx(0x7a4a26,.9);
- const cm=new THREE.Mesh(rbox(3.4,2.2,2.6,.1),lg);cm.position.y=1.1;cab.add(cm);
- [-1,1].forEach(sd=>{const rf=new THREE.Mesh(new THREE.BoxGeometry(2.4,.28,3.0),Mx(0xffffff,.9));rf.position.set(sd*.95,2.55,0);rf.rotation.z=-sd*.62;cab.add(rf)});
- [-.9,.9].forEach(x=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(.7,.7),Bm(0xffd36a));w.position.set(x,1.2,1.32);cab.add(w)});
- cab.position.set(-9.2,0,-8);cab.rotation.y=.4;sc.add(cab);
- // bengalas doces
- [[-4.4,-1.6,.15],[-3.9,-2.1,-.1]].forEach(a=>{const g=new THREE.Group(),cm2=Mx(0xffffff,.4),rm=Mx(0xe02424,.4);
-  const sh=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,1.6,10),cm2);sh.position.y=.8;g.add(sh);
+ // ---- cenário em esteira: tudo passa pela estrada (eixo "u") enquanto o trenó e a rena ficam no lugar; ao sair, volta pro começo (loop infinito) ----
+ const TH=-.8,FW=[Math.sin(TH),Math.cos(TH)],PP=[Math.cos(TH),-Math.sin(TH)],L=70,SPD=7,S0=[2.2,-1.2],scroll=[];
+ const place=(o,u,p,fy)=>{sc.add(o);scroll.push({o,u,p,fy});return o},rnd=(a,b)=>a+Math.random()*(b-a);
+ const blink=[],BC=[0xff4d4d,0xffd23f,0x4fc3ff,0x3bd16f,0xff8ad8],BM=BC.map(Bm);
+ // montes de neve dos dois lados (baixos, para não tapar o trenó)
+ const mG=SPH,mM=Mx(0xf4f9ff,.95);
+ for(let i=0;i<18;i++){const m=new THREE.Mesh(mG,mM);m.scale.set(rnd(2,4),rnd(.35,.6),rnd(1.6,2.8));place(m,-35+i*3.9+rnd(0,2),(i%2?1:-1)*rnd(8,20))}
+ // árvores de Natal iluminadas (lado de trás da estrada, para não tapar a cena)
+ const GC=[0,1,2,3].map(i=>{const rad=1.7-i*.38;return[new THREE.ConeGeometry(rad,1.5,12),new THREE.ConeGeometry(rad*.55,.6,12),rad]}),gm=Mx(0x1d7a3a,.8),wm=Mx(0xffffff,.9),tkG=new THREE.CylinderGeometry(.25,.3,.7,8),tkM=Mx(0x6b4326),stG=new THREE.OctahedronGeometry(.28),stM=Bm(0xffd23f);
+ const tree=sz=>{const g=new THREE.Group(),tk=new THREE.Mesh(tkG,tkM);tk.position.y=.35;g.add(tk);
+  for(let i=0;i<4;i++){const ty=.9+i*.95,c=new THREE.Mesh(GC[i][0],gm);c.position.y=ty;g.add(c);const cp=new THREE.Mesh(GC[i][1],wm);cp.position.y=ty+.45;g.add(cp);
+   for(let k=0;k<3;k++){const an=Math.random()*6.28,f=.15+Math.random()*.5,rr=GC[i][2]*(1-f)*1.03,b=new THREE.Mesh(SPH,BM[(i+k)%5]);b.scale.setScalar(.09);b.position.set(Math.cos(an)*rr,ty-.75+f*1.5,Math.sin(an)*rr);g.add(b);blink.push({m:b,p:Math.random()*6.28,b:.09})}}
+  const st=new THREE.Mesh(stG,stM);st.position.y=4.95;g.add(st);blink.push({m:st,p:0,b:1});g.scale.setScalar(sz);return g};
+ for(let i=0;i<14;i++)place(tree(rnd(1.1,1.7)),-35+i*5+rnd(0,2),-rnd(6.5,12));
+ for(let i=0;i<8;i++)place(tree(rnd(1.6,2.1)),-35+i*8.75+rnd(0,3),-rnd(16,23));
+ // cabanas com janelas acesas (viradas para a estrada)
+ const cabin=()=>{const cab=new THREE.Group(),lg=Mx(0x7a4a26,.9),cm=new THREE.Mesh(rbox(3.4,2.2,2.6,.1),lg);cm.position.y=1.1;cab.add(cm);
+  [-1,1].forEach(sd=>{const rf=new THREE.Mesh(new THREE.BoxGeometry(2.4,.28,3.0),Mx(0xffffff,.9));rf.position.set(sd*.95,2.55,0);rf.rotation.z=-sd*.62;cab.add(rf)});
+  [-.9,.9].forEach(x=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(.7,.7),Bm(0xffd36a));w.position.set(x,1.2,1.32);cab.add(w)});cab.rotation.y=.77;return cab};
+ place(cabin(),-12,-11);place(cabin(),23,-13);
+ // bengalas doces e arbustos nevados na beira da estrada (lado da câmera, baixinhos)
+ const cane=()=>{const g=new THREE.Group(),cm2=Mx(0xffffff,.4),rm=Mx(0xe02424,.4),sh=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,1.6,10),cm2);sh.position.y=.8;g.add(sh);
   for(let i=0;i<5;i++){const rg=new THREE.Mesh(new THREE.TorusGeometry(.11,.04,6,12),rm);rg.rotation.x=Math.PI/2;rg.position.y=.2+i*.32;g.add(rg)}
-  const hk=new THREE.Mesh(new THREE.TorusGeometry(.32,.11,8,16,Math.PI),rm);hk.position.set(.32,1.6,0);g.add(hk);
-  g.position.set(a[0],0,a[1]);g.rotation.z=a[2];sc.add(g)});
- // fio de luzes natalinas ao fundo
- for(let i=0;i<22;i++){const u=i/21,b=new THREE.Mesh(SPH,Bm(BC[i%5]));b.scale.setScalar(.11);b.position.set(-8+u*16,3.5-Math.sin(u*Math.PI)*.9,-6.2);sc.add(b);blink.push({m:b,p:i*1.1})}
+  const hk=new THREE.Mesh(new THREE.TorusGeometry(.32,.11,8,16,Math.PI),rm);hk.position.set(.32,1.6,0);g.add(hk);return g};
+ for(let i=0;i<7;i++){const c=cane();c.rotation.z=rnd(-.15,.15);place(c,-35+i*10+rnd(0,3),rnd(3.6,4.6))}
+ for(let i=0;i<10;i++){const g=new THREE.Group(),b1=new THREE.Mesh(SPH,Mx(0x1d7a3a,.8));b1.scale.set(.75,.5,.75);b1.position.y=.3;g.add(b1);const b2=new THREE.Mesh(SPH,wm);b2.scale.set(.6,.22,.6);b2.position.y=.62;g.add(b2);place(g,-35+i*7+rnd(0,3),rnd(3.2,5.6))}
+ // fio de luzes natalinas passando ao fundo
+ const SPAN=4.7;for(let i=0;i<60;i++){const b=new THREE.Mesh(SPH,BM[i%5]);b.scale.setScalar(.11);blink.push({m:b,p:i*1.1,b:.11});place(b,-35+i*1.17,-5.4,u=>3.5-.55*Math.sin(Math.PI*((((u%SPAN)+SPAN)%SPAN)/SPAN)))}
  // ---- modelos que JÁ EXISTEM no jogo ----
  const tt0=S.tone;S.tone='';const SD=makeBoxer(skinOf('santa')),DR=makeBoxer(skinOf('rudolph')),SM=makeBoxer(skinOf('snowman'));S.tone=tt0;
  // trenó vermelho e dourado
@@ -1187,7 +1190,7 @@ function xmasBuild(){
  sl.position.set(2.2,0,-1.2);sl.rotation.y=-.8;sc.add(sl);
  // rena (modelo original "Rena Natalina") puxando o trenó
  DR.root.position.set(-1.4,0,2.3);DR.root.rotation.y=-.8;DR.root.scale.setScalar(1.05);sc.add(DR.root);
- SM.root.position.set(7.2,0,-3);SM.root.rotation.y=-.5;SM.root.scale.setScalar(.95);sc.add(SM.root);
+ SM.root.rotation.y=.77;SM.root.scale.setScalar(.95);place(SM.root,-6,-4.6);// boneco de neve também passa pela estrada
  // cordas do trenó
  sl.updateMatrixWorld(true);
  [-.45,.45].forEach(sd=>{const a=sl.localToWorld(new THREE.Vector3(sd,1.0,1.9)),th=-.8,b=new THREE.Vector3(-1.4+Math.cos(th)*sd*1.1-Math.sin(th)*.1,1.0,2.3-Math.sin(th)*sd*1.1-Math.cos(th)*.1),m=a.clone().add(b).multiplyScalar(.5);m.y-=.22;
@@ -1198,7 +1201,7 @@ function xmasBuild(){
  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pp,3));
  const dc=document.createElement('canvas');dc.width=dc.height=32;const dx=dc.getContext('2d'),dg=dx.createRadialGradient(16,16,0,16,16,16);dg.addColorStop(0,'rgba(255,255,255,1)');dg.addColorStop(.5,'rgba(255,255,255,.85)');dg.addColorStop(1,'rgba(255,255,255,0)');dx.fillStyle=dg;dx.fillRect(0,0,32,32);
  const snow=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.24,map:new THREE.CanvasTexture(dc),transparent:true,depthWrite:false,sizeAttenuation:true,fog:false}));snow.frustumCulled=false;sc.add(snow);
- Object.assign(XM,{cv,r,sc,cam,SD,DR,SM,sl,blink,snow,pp,ph,vv,N,ok:true});
+ Object.assign(XM,{cv,r,sc,cam,SD,DR,SM,sl,blink,snow,pp,ph,vv,N,scroll,FW,L,SPD,S0,ok:true});
 }
 function xmasResize(){
  if(!XM.ok)return;const h=XM.cv.parentNode;if(!h)return;const w=h.clientWidth||360,hh=h.clientHeight||260;XM.w=w;XM.h=hh;XM.r.setSize(w,hh,false);
@@ -1211,12 +1214,13 @@ function xmasLoop(n){
  if(h.clientWidth!==XM.w||h.clientHeight!==XM.h)xmasResize();
  const t=XM.t+=dt,sn=Math.sin;
  pose(XM.SD,'sit',t,dt);                        // Papai Noel sentado, acenando (mão sobe e desce)
- pose(XM.DR,'walk',t*.5,dt);                    // rena puxando o trenó
+ pose(XM.DR,'run',t*.62,dt);                    // rena correndo e puxando o trenó pra frente, sem parar
  XM.DR.hg.rotation.y=.3+sn(t*2.4)*.6;XM.DR.hg.rotation.z=sn(t*2.4+1.5)*.1;   // balança a cabeça de um lado pro outro
  pose(XM.SM,'idle',t,dt);
- XM.sl.position.y=sn(t*2.2)*.04;XM.sl.rotation.z=sn(t*1.7)*.015;
- XM.blink.forEach(b=>b.m.scale.setScalar((b.m.geometry.type=='OctahedronGeometry'?1:.09)*(.8+.45*Math.max(0,sn(t*3+b.p)))));
- const pp=XM.pp;for(let i=0;i<XM.N;i++){pp[i*3+1]-=XM.vv[i]*dt;pp[i*3]+=sn(t*.8+XM.ph[i])*.45*dt;if(pp[i*3+1]<0){pp[i*3+1]=14;pp[i*3]=(Math.random()-.5)*30}}
+ XM.sl.position.y=Math.abs(sn(t*6.8))*.05;XM.sl.rotation.z=sn(t*1.7)*.015;
+ for(const it of XM.scroll){const u=((it.u-XM.SPD*t+XM.L/2)%XM.L+XM.L)%XM.L-XM.L/2;it.o.position.x=XM.S0[0]+XM.FW[0]*u+XM.FW[1]*0+(Math.cos(-.8))*it.p;it.o.position.z=XM.S0[1]+XM.FW[1]*u+(-Math.sin(-.8))*it.p;if(it.fy)it.o.position.y=it.fy(u)}   // cenário passa em sentido contrário ao da corrida
+ XM.blink.forEach(b=>b.m.scale.setScalar(b.b*(.8+.45*Math.max(0,sn(t*3+b.p)))));
+ const pp=XM.pp;for(let i=0;i<XM.N;i++){pp[i*3+1]-=XM.vv[i]*dt;pp[i*3]+=(sn(t*.8+XM.ph[i])*.45-XM.FW[0]*XM.SPD*.3)*dt;pp[i*3+2]+=-XM.FW[1]*XM.SPD*.3*dt;if(pp[i*3]>16)pp[i*3]-=32;else if(pp[i*3]<-16)pp[i*3]+=32;if(pp[i*3+2]>12)pp[i*3+2]-=26;else if(pp[i*3+2]<-14)pp[i*3+2]+=26;if(pp[i*3+1]<0){pp[i*3+1]=14;pp[i*3]=(Math.random()-.5)*30}}
  XM.snow.geometry.attributes.position.needsUpdate=true;
  XM.r.render(XM.sc,XM.cam)}
 function xmasMount(){
