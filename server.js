@@ -32,7 +32,7 @@ const names=()=>[...new Set(live().map(w=>w.nick).filter(Boolean))];
 const pushAdm=()=>{const u={};for(const c in CODES)u[c]=CODES[c].used;admins().forEach(w=>{send(w,{t:'stat',u});send(w,{t:'who',names:names()})})};
 const pushVer=()=>wss.clients.forEach(w=>send(w,{t:'ver',list:VER}));
 const hostOf=R=>R.ps.values().next().value;// o líder é sempre quem entrou primeiro (se ele sai, o próximo da fila assume)
-const roomInfo=R=>{const h=hostOf(R);all(R,{t:'room',code:R.code,n:R.ps.size,max:R.max,min:R.min,started:R.started,host:h?h.info.id:0,list:[...R.ps].map(w=>({id:w.info.id,name:w.info.name}))})};
+const roomInfo=R=>{const h=hostOf(R);all(R,{t:'room',code:R.code,n:R.ps.size,max:R.max,min:R.min,punch:R.punch,started:R.started,host:h?h.info.id:0,list:[...R.ps].map(w=>({id:w.info.id,name:w.info.name}))})};
 function leave(ws){const R=ws.R;if(!R)return;ws.R=null;R.ps.delete(ws);all(R,{t:'del',id:ws.info.id});if(!R.ps.size){for(const k in rooms)if(rooms[k]===R)delete rooms[k]}else roomInfo(R)}
 wss.on('connection',ws=>{
  ws.tries=0;ws.atries=0;ws.id=nid++;ws.alive=true;count();send(ws,{t:'ver',list:VER});
@@ -65,21 +65,21 @@ wss.on('connection',ws=>{
     if(Object.keys(rooms).length>=500)return send(ws,{t:'full'});
     do code=String(Math.floor(Math.random()*1000000)).padStart(6,'0');while(rooms[code]);
     const mx=Math.min(Math.max(Math.floor(n(m.max))||32,1),32),mn=1;
-    R=rooms[code]={code,seq:mk(),plats:[],ps:new Set(),ban:new Set(),max:mx,min:mn,map:MAPS.includes(m.map)?m.map:MAPS[0],started:false};
+    R=rooms[code]={code,seq:mk(),plats:[],ps:new Set(),ban:new Set(),max:mx,min:mn,map:MAPS.includes(m.map)?m.map:MAPS[0],started:false,punch:m.punch!==false};
    }else{
     code=String(m.room||'').replace(/\D/g,'').slice(0,6);R=rooms[code];
     if(!R)return send(ws,{t:'noroom'});if(R.ban.has(ws.id))return send(ws,{t:'banned'});
    }
    if(R.ps.size>=R.max)return send(ws,{t:'full'});
    ws.R=R;ws.info={id:ws.id,name:String(m.name||'Jogador').slice(0,14),skin:String(m.skin||'classic')};
-   send(ws,{t:'hi',me:ws.id,room:code,seq:R.seq,plats:R.plats,players:[...R.ps].map(w=>w.info),max:R.max,min:R.min,map:R.map,started:R.started});
+   send(ws,{t:'hi',me:ws.id,room:code,seq:R.seq,plats:R.plats,players:[...R.ps].map(w=>w.info),max:R.max,min:R.min,map:R.map,punch:R.punch,started:R.started});
    all(R,{t:'add',...ws.info},ws);R.ps.add(ws);roomInfo(R);
   }else if(ws.R){const R=ws.R;
    if(m.t==='s')all(R,{t:'s',id:ws.info.id,x:n(m.x),y:n(m.y),z:n(m.z),f:n(m.f),st:String(m.st).slice(0,8),pu:m.pu?1:0,pk:String(m.pk||'').slice(0,12)},ws);
    else if(m.t==='start'){if(hostOf(R)===ws&&!R.started){R.started=true;roomInfo(R)}}
    else if(m.t==='kick'){if(hostOf(R)===ws){const T=[...R.ps].find(w=>w.id===n(m.id));if(T&&T!==ws){R.ban.add(T.id);send(T,{t:'kicked'});leave(T)}}}
    else if(m.t==='burn')all(R,{t:'burn',id:ws.info.id,x:n(m.x),z:n(m.z)},ws);
-   else if(m.t==='hit'){const now=Date.now();if(now-(ws.lh||0)<400)return;ws.lh=now;const T=[...R.ps].find(w=>w.id===n(m.to));if(T&&T!==ws)R.ps.forEach(w=>send(w,{t:'hit',from:ws.id,to:T.id}))}
+   else if(m.t==='hit'){if(!R.punch)return;const now=Date.now();if(now-(ws.lh||0)<400)return;ws.lh=now;const T=[...R.ps].find(w=>w.id===n(m.to));if(T&&T!==ws)R.ps.forEach(w=>send(w,{t:'hit',from:ws.id,to:T.id}))}
    else if(m.t==='p'){const o={t:'p',row:n(m.row),col:n(m.col),ok:m.ok?1:0};R.plats.push(o);all(R,o,ws)}
    else if(m.t==='new'){R.seq=mk();R.plats=[];all(R,{t:'seq',seq:R.seq})}}
  });
