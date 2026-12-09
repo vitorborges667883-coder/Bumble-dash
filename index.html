@@ -1123,9 +1123,9 @@ function setKey(k){const a=KBIND;KBIND=null;if(k){S.keys=S.keys||{};const old=kb
 document.addEventListener('mousedown',e=>{if(KBIND=='punch'&&!e.target.closest('button')){e.preventDefault();e.stopPropagation();setKey('mouse'+e.button)}},true);
 
 // ---------- Introdução da partida (câmera sobrevoando, fila de jogadores, 3-2-1-GO) ----------
-const INTRO={on:false,t:0,fly:5,n:-1,a0:0},FM={laserrun:{sx:2.2,sz:2.4,z0:-2,per:8},plataforma:{sx:1.4,sz:1.5,z0:9.6,per:8}};
+const INTRO={on:false,t:0,fly:5,n:-1,a0:0},FM={laserrun:{sx:2,sz:2.2,zb:13,per:8},plataforma:{sx:1.4,sz:1.5,z0:9.6,per:8}};
 function startIntro(){const f=FM[curMap]||FM.plataforma,L=NET.on?(NET.list||[]):[],ix=Math.max(0,L.findIndex(p=>p.id==NET.me)),n=Math.max(L.length,1),r=Math.floor(ix/f.per),c=ix%f.per,inRow=Math.min(f.per,n-r*f.per);
- G.x=(c-(inRow-1)/2)*f.sx;G.z=f.z0+r*f.sz;G.y=SPAWN[curMap][1]+.2;G.vx=G.vy=G.vz=0;G.face=Math.PI;G.yaw=0;camT=null;
+ G.x=(c-(inRow-1)/2)*f.sx;G.z=f.zb!==undefined?f.zb-(Math.ceil(n/f.per)-1-r)*f.sz:f.z0+r*f.sz;G.y=SPAWN[curMap][1]+.2;G.vx=G.vy=G.vz=0;G.face=Math.PI;G.yaw=0;camT=null;
  INTRO.on=true;INTRO.t=0;INTRO.n=-1;INTRO.a0=Math.random()*6.28;const mm=MAPS.find(q=>q[0]==curMap),e=$('#icd');
  $('#inm').textContent=mm?mm[1]:'';$('#ins').textContent=curMap=='laserrun'?'Não encoste no laser':'Ache a plataforma certa!';e.textContent='';e.style.color='';e.className='icd';$('#intro').classList.remove('hide')}
 function introTick(dt){INTRO.t+=dt;const c=INTRO.t-INTRO.fly;if(c<0)return;const e=$('#icd');
