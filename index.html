@@ -755,10 +755,11 @@ function netSend(o){if(NET.on)netRaw(o)}
 function updNet(){const b=$('#onb');if(b)b.textContent=NET.up?'🌐 ONLINE · '+NET.n:'🌐 ONLINE…'}
 function netConnect(){let ws;try{ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host)}catch(e){return}
  NET.ws=ws;
- ws.onopen=()=>{NET.up=true;NET.r=0;updNet();netRaw({t:'name',name:S.nick});if(S.dev&&S.devp)netRaw({t:'adm',op:'sync',pass:devPass(),list:Object.entries(S.codes||{}).map(([c,k])=>({c,k:k.t,v:k.v,max:k.max})),ver:S.ver||[]})};
+ ws.onopen=()=>{NET.up=true;NET.r=0;updNet();netRaw({t:'name',name:S.nick});netRaw({t:'vis',h:document.hidden?1:0});if(S.dev&&S.devp)netRaw({t:'adm',op:'sync',pass:devPass(),list:Object.entries(S.codes||{}).map(([c,k])=>({c,k:k.t,v:k.v,max:k.max})),ver:S.ver||[]})};
  ws.onmessage=e=>netMsg(JSON.parse(e.data));
- ws.onclose=()=>{if(NET.ws!==ws)return;const was=NET.on;NET.up=false;NET.n=0;updNet();netOff();if(was){backLobby();toast('Conexão perdida')}if(NET.r++<10)setTimeout(netConnect,3000)}}
+ ws.onclose=()=>{if(NET.ws!==ws)return;const was=NET.on;NET.up=false;NET.n=0;NET.names=[];updNet();drawOnl();netOff();if(was){backLobby();toast('Conexão perdida')}if(NET.r++<10)setTimeout(netConnect,3000)}}
 function openOnline(){openGroups()}
+addEventListener('visibilitychange',()=>{if(NET.up)netRaw({t:'vis',h:document.hidden?1:0})});addEventListener('pagehide',()=>{if(NET.up)netRaw({t:'vis',h:1})});
 function goOnline(){goLandscape();const r=(($('#rm')||{}).value||'').replace(/\D/g,'');if(r.length!=6){toast('O código tem 6 números');return}closeM();netRaw({t:'join',room:r,name:S.nick,skin:S.equipped})}
 function createRoom(){goLandscape();const mx=Math.min(Math.max(Math.floor(+$('#gmx').value)||32,1),32);closeM();netRaw({t:'create',max:mx,min:1,map:$('#gmap').value,name:S.nick,skin:S.equipped})}
 function netOff(){if(NET.on)netRaw({t:'leave'});NET.on=false;NET.wait=false;drawRoom();for(const id in NET.gh)netDel(id)}
@@ -766,10 +767,10 @@ function netAdd(m){if(NET.gh[m.id])return;const b=makeBoxer(skinOf(m.skin));b.ro
 function netDel(id){const g=NET.gh[id];if(g)gameG.remove(g.P.root);delete NET.gh[id]}
 function netPlat(m){const p=plats.find(q=>q.row==m.row&&q.col==m.col);if(p&&p.st=='idle'){if(m.ok){p.st='ok';p.m.material.color.setHex(0x2ecc71)}else{p.st='fall';p.t=.35}}}
 function netMsg(m){
- if(m.t=='cnt'){NET.n=m.n;updNet()}
+ if(m.t=='cnt'){NET.n=m.n;updNet();drawOnl()}
  else if(m.t=='promo'){PCODE='';const el=$('#pcode');if(m.ok){S.redeemed=(S.redeemed||[]).concat(m.code);if(m.k=='gem'){S.dia+=m.v;S.got=(S.got||0)+m.v;toast('💎 +'+fmt(m.v)+' diamantes!')}else{if(!S.owned.includes(m.v))S.owned.push(m.v);S.equipped=m.v;setLobbySkin();toast('🎉 Skin '+skinOf(m.v).name+' desbloqueada e equipada!')}save();refreshHud();if(el)el.value=''}else toast(m.why=='used'?'Você já usou esse código':m.why=='full'?'Código esgotado':'Código inválido')}
  else if(m.t=='ver'){NET.ver=m.list;refreshHud()}
- else if(m.t=='who'){NET.names=m.names}
+ else if(m.t=='who'){NET.names=m.names;drawOnl()}
  else if(m.t=='grant')applyGrant(m)
  else if(m.t=='gres'){const tx=m.ok?(m.act=='take'?'Itens tirados de ':'Itens enviados para ')+m.nick+' ✔':'"'+m.nick+'" não está online agora';gvMsg(tx);toast(tx)}
  else if(m.t=='admok'){if(PCODE){S.devp=PCODE;S.dev=true;PCODE='';const el=$('#pcode');if(el)el.value='';save();toast('🛠 Modo DEV liberado! Abra a Pausa ⚙️')}}
@@ -1073,7 +1074,7 @@ function openDev(){if(!S.devp)return;const codes=Object.entries(S.codes||{});
  ${codes.length?codes.map(([n,k])=>`<div style="${RW}"><span>${esc(n)} → ${k.t=='gem'?'💎 '+fmt(k.v):esc(skinOf(k.v).name)} · usos ${k.used||0}/${k.max||1}</span><button class="pen" onclick="delCode('${n}')">🗑</button></div>`).join(''):'<div style="opacity:.7;font-size:13px">Nenhum código criado ainda.</div>'}
  <div style="font-weight:900;margin:16px 0 6px">🎁 Dar / tirar itens de um jogador</div>
  <input type="text" id="gvn" maxlength="14" placeholder="Nick do jogador (precisa estar online)">
- <div style="font-size:12px;opacity:.75;margin-top:4px">Online agora: ${esc(knownNames().join(', '))}</div>
+ <div id="onl" style="font-size:12px;opacity:.75;margin-top:4px">Online agora: ${esc(onlineNames().join(', ')||'ninguém')}</div>
  <input type="number" id="gvg" min="1" max="10000000" placeholder="Diamantes (quantidade)" style="margin-top:6px">
  <select id="gvs" style="${SEL}"><option value="">Skin: nenhuma</option><option value="ALL">⭐ TODAS AS SKINS</option>${SKINS.map(k=>`<option value="${k.id}">Skin: ${esc(k.name)}</option>`).join('')}</select>
  <select id="gvp" style="${SEL}"><option value="">Soco: nenhum</option><option value="ALL">⭐ TODOS OS SOCOS</option>${PUNCHES.map(p=>`<option value="${p.id}">Soco: ${esc(p.name)}</option>`).join('')}</select>
@@ -1085,6 +1086,8 @@ function openDev(){if(!S.devp)return;const codes=Object.entries(S.codes||{});
  <div style="display:flex;gap:8px;margin:8px 0"><button class="btn g" style="flex:1" onclick="addVer()">Verificar</button><button class="btn" style="flex:1" onclick="addVer(S.nick)">Meu nome</button></div>
  ${(S.ver||[]).length?S.ver.map((v,i)=>`<div style="${RW}"><span>${nameH(v)}</span><button class="pen" onclick="delVer(${i})">🗑</button></div>`).join(''):'<div style="opacity:.7;font-size:13px">Nenhum nome verificado ainda.</div>'}
  </div>`)}
+function onlineNames(){if(!NET.up)return [];const a=(NET.names||[]).slice();if(S.nick&&!a.some(x=>x.toLowerCase()==S.nick.toLowerCase()))a.unshift(S.nick);return a}
+function drawOnl(){const e=$('#onl');if(e)e.textContent='Online agora: '+(onlineNames().join(', ')||'ninguém')}
 function knownNames(){return Array.from(new Set([S.nick].concat(S.seen||[],NET.names||[])))}
 function devMsg(m){toast(m);const e=$('#dvm');if(e)e.textContent=m}
 function createCode(){const n=($('#dcn').value||'').trim().toUpperCase();if(!/^[A-Z0-9]{3,16}$/.test(n)){devMsg('Nome do código: 3 a 16 letras ou números');return}

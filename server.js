@@ -24,17 +24,21 @@ const wss=new WebSocketServer({server:srv}),rooms={};let nid=1;
 const mk=()=>Array.from({length:8},()=>Math.random()*5|0);
 const send=(w,o)=>{if(w.readyState===1)w.send(JSON.stringify(o))};
 const all=(R,o,ex)=>R.ps.forEach(w=>{if(w!==ex)send(w,o)});
-const count=()=>wss.clients.forEach(w=>send(w,{t:'cnt',n:wss.clients.size}));
+// "online" = conexão viva e com o jogo aberto na tela (aba/app em segundo plano conta como offline)
+const live=()=>[...wss.clients].filter(w=>!w.hid);
+const count=()=>{const n=live().length;wss.clients.forEach(w=>send(w,{t:'cnt',n}))};
 const admins=()=>[...wss.clients].filter(w=>w.isAdm);
-const names=()=>[...new Set([...wss.clients].map(w=>w.nick).filter(Boolean))];
+const names=()=>[...new Set(live().map(w=>w.nick).filter(Boolean))];
 const pushAdm=()=>{const u={};for(const c in CODES)u[c]=CODES[c].used;admins().forEach(w=>{send(w,{t:'stat',u});send(w,{t:'who',names:names()})})};
 const pushVer=()=>wss.clients.forEach(w=>send(w,{t:'ver',list:VER}));
 const hostOf=R=>R.ps.values().next().value;// o líder é sempre quem entrou primeiro (se ele sai, o próximo da fila assume)
 const roomInfo=R=>{const h=hostOf(R);all(R,{t:'room',code:R.code,n:R.ps.size,max:R.max,min:R.min,started:R.started,host:h?h.info.id:0,list:[...R.ps].map(w=>({id:w.info.id,name:w.info.name}))})};
 function leave(ws){const R=ws.R;if(!R)return;ws.R=null;R.ps.delete(ws);all(R,{t:'del',id:ws.info.id});if(!R.ps.size){for(const k in rooms)if(rooms[k]===R)delete rooms[k]}else roomInfo(R)}
 wss.on('connection',ws=>{
- ws.tries=0;ws.atries=0;ws.id=nid++;count();send(ws,{t:'ver',list:VER});
- ws.on('message',d=>{let m;try{m=JSON.parse(d)}catch{return}
+ ws.tries=0;ws.atries=0;ws.id=nid++;ws.alive=true;count();send(ws,{t:'ver',list:VER});
+ ws.on('pong',()=>{ws.alive=true});
+ ws.on('message',d=>{ws.alive=true;let m;try{m=JSON.parse(d)}catch{return}
+  if(m.t==='vis'){ws.hid=!!m.h;count();return pushAdm()}
   if(m.t==='promo'){const c=cl(m.code),X=CODES[c],uid=String(m.uid||ws.id).slice(0,40);
    if(c&&c===cl(ADMIN)){ws.isAdm=true;send(ws,{t:'admok'});return pushAdm()}
    const r=o=>send(ws,{t:'promo',code:c,...o});
@@ -81,5 +85,8 @@ wss.on('connection',ws=>{
  });
  ws.on('close',()=>{leave(ws);count();pushAdm()});
 });
+// batimento: derruba conexões "fantasma" (celular bloqueado, sem internet, app fechado) para o online ser em tempo real
+const HB=Number(process.env.HB_MS)||15000;
+setInterval(()=>{wss.clients.forEach(w=>{if(w.alive===false)return w.terminate();w.alive=false;try{w.ping()}catch{}})},HB);
 if(!process.env.ADMIN_PASS)console.log('Código DEV padrão: STU10 (defina ADMIN_PASS no Render para trocar)');
 srv.listen(process.env.PORT||3000,()=>console.log('Bumble Dash online na porta '+(process.env.PORT||3000)));
