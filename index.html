@@ -128,6 +128,15 @@ input[type=text],input[type=number]{width:100%;box-sizing:border-box;padding:12p
 .pkd{font:800 clamp(12px,3.4vh,16px) system-ui;color:#cfe0ff}
 .pkp{display:flex;align-items:baseline;gap:12px}.pkp s{opacity:.7;font:800 clamp(14px,4vh,20px) system-ui}.pkp b{color:#ffe14d;font:900 clamp(22px,7vh,40px) system-ui;text-shadow:0 2px 0 #0a2a7a}
 .pkinfo .gb{padding:8px 26px;font-size:clamp(16px,5vh,24px)}.gb.dn{background:#7a7a95;box-shadow:0 3px 0 #4b4b63;cursor:default}
+.pk{display:block!important;padding:0!important;gap:0!important;overflow:hidden;background:#1c3cae}
+.pkimg{position:absolute!important;inset:0;flex:none!important;height:auto!important;border-radius:0!important}
+.pkimg svg{position:absolute;right:6%;top:5%;width:38%;height:90%}
+.pkinfo{position:relative;z-index:2;box-sizing:border-box;height:100%;width:50%;padding:clamp(12px,4vh,30px) clamp(16px,3vw,36px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(4px,1.4vh,10px);background:linear-gradient(90deg,#06104ad9 0%,#06104a99 65%,#06104a00 100%)}
+.pklim{font:900 clamp(13px,3.6vh,20px) system-ui;color:#ffd23f;letter-spacing:.5px;text-shadow:0 2px 0 #0a1a5a}
+.pk .pkn{font:900 clamp(30px,12vh,76px) system-ui;line-height:.95;color:#fff;text-shadow:0 4px 0 #1a2f8a,0 6px 12px #0008}
+.pk .pkp{align-items:center;gap:clamp(8px,2vw,16px);flex-wrap:wrap}
+.pkoff{background:#f0283c;border:2px solid #ffb3bb;border-radius:10px;padding:2px 10px;font:900 clamp(13px,3.8vh,20px) system-ui;color:#fff}
+.pknew{position:absolute;top:clamp(10px,3vh,22px);right:clamp(12px,2vw,24px);z-index:3;background:#f0283c;border:2px solid #ffb3bb;border-radius:12px;padding:6px 18px;font:900 clamp(14px,4vh,22px) system-ui;color:#fff;box-shadow:0 3px 0 #8a1020}
 .stitle{font:900 clamp(18px,4.6vh,30px) system-ui;text-shadow:0 2px 0 #0a2a7a;padding:4px 0 6px;pointer-events:none}
 .sc{flex:1;min-height:0;position:relative}
 .soon{height:100%;box-sizing:border-box;border:3px solid #0d2e8c;border-radius:14px;background:linear-gradient(#2a58c2,#1f45a3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:900 clamp(20px,6vh,34px) system-ui}
@@ -1193,8 +1202,8 @@ function xmasBuild(){
 }
 function xmasResize(){
  if(!XM.ok)return;const h=XM.cv.parentNode;if(!h)return;const w=h.clientWidth||360,hh=h.clientHeight||260;XM.w=w;XM.h=hh;XM.r.setSize(w,hh,false);
- const a=w/hh,cam=XM.cam,tg=new THREE.Vector3(.9,1.75,.2),fv=cam.fov*Math.PI/180,d=Math.max(5.6/2/Math.tan(fv/2),9.8/2/(Math.tan(fv/2)*a));
- cam.aspect=a;cam.position.set(tg.x+d*.12,tg.y+d*.2,tg.z+d*.97);cam.lookAt(tg);cam.updateProjectionMatrix()}
+ const a=w/hh,cam=XM.cam,tg=new THREE.Vector3(.9,1.75,.2),fv=cam.fov*Math.PI/180,d=Math.max(6.4/2/Math.tan(fv/2),11.2/2/(Math.tan(fv/2)*a));
+ cam.aspect=a;cam.position.set(tg.x+d*.12,tg.y+d*.2,tg.z+d*.97);cam.lookAt(tg);cam.setViewOffset(w,hh,-w*(a>1.7?.17:.04),0,w,hh)}
 function xmasLoop(n){
  if(!XM.run)return;const h=XM.cv.parentNode,sc0=$('#scr');
  if(!h||!h.isConnected||!sc0||sc0.classList.contains('hide')){XM.run=false;return}
@@ -1217,7 +1226,7 @@ function xmasMount(){
  catch(e){console.warn('capa 3D indisponível',e)}}
 const SANTA_PRICE=1500;
 function pkHtml(){const own=S.owned.includes('santa')&&S.owned.includes('rudolph');
- return `<div class="pk"><span class="bd">-25%</span><div class="pkimg" id="xmh">${santaSvg()}</div><div class="pkinfo"><div class="pkn">PACOTE NATALINO</div><span class="rar leg">LENDÁRIA</span><div class="pkd">Skins exclusivas: Papai Noel + Rena</div><div class="pkp"><s>💎 ${fmt(2000)}</s><b>💎 ${fmt(SANTA_PRICE)}</b></div>${own?'<button class="gb dn">COMPRADO ✔</button>':'<button class="gb" onclick="buySanta()">COMPRAR</button>'}</div></div>`}
+ return `<div class="pk"><div class="pkimg" id="xmh">${santaSvg()}</div><span class="pknew">NOVO</span><div class="pkinfo"><div class="pklim">LIMITADO</div><div class="pkn">PACOTE NATALINO</div><span class="rar leg">LENDÁRIA</span><div class="pkd">Skins exclusivas: Papai Noel + Rena</div><div class="pkp"><b>💎 ${fmt(SANTA_PRICE)}</b><span class="pkoff">-25%</span><s>💎 ${fmt(2000)}</s></div>${own?'<button class="gb dn">COMPRADO ✔</button>':'<button class="gb" onclick="buySanta()">COMPRAR</button>'}</div></div>`}
 function buySanta(){if(S.owned.includes('santa')&&S.owned.includes('rudolph'))return;if(S.dia<SANTA_PRICE){toast('Faltam '+fmt(SANTA_PRICE-S.dia)+' diamantes! Pegue na aba DIAMANTES');return}
  S.dia-=SANTA_PRICE;S.owned.push('santa');if(!S.owned.includes('rudolph'))S.owned.push('rudolph');S.equipped='santa';save();setLobbySkin();refreshHud();toast('🎅 Pacote Natalino: Papai Noel e Rena desbloqueados!');shopGo('dest')}
 function lockedSkin(id){const k=skinOf(id);if(id=='santa'||id=='rudolph'){toast('🔒 '+k.name+' — exclusiva do Pacote Natalino (loja > Destaques)');return}toast('🔒 '+k.name+' ('+k.rar+') — abra caixas na loja para ganhar')}
