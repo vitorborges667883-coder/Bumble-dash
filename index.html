@@ -308,6 +308,8 @@ body.pbg{background:repeating-conic-gradient(from 8deg at 30% 55%,#ffffff1c 0 1.
 
 /* ---- tela do Pacote Natalino (zoom na cara + escolha de skin) ---- */
 #sbody.pack{inset:0}
+#pkui{position:absolute;inset:0;pointer-events:none}
+#dcnt{z-index:3}
 .pkv-name{position:absolute;left:calc(14px + var(--sl));top:calc(64px + env(safe-area-inset-top,0px));max-width:24vw;pointer-events:none}
 .pkv-name b{display:block;font:900 clamp(20px,7vh,38px) system-ui;line-height:1;text-shadow:0 3px 0 #0a2a7a,0 0 8px #0a2a7a}
 .pkv-sel{position:absolute;left:0;right:clamp(210px,38vw,330px);bottom:10px;display:flex;justify-content:center;gap:10px;pointer-events:none}
@@ -691,7 +693,6 @@ const shapes=[];for(let i=0;i<14;i++){const o=new THREE.Mesh(new THREE.Icosahedr
 let LB,lobbyRot=0,lt=0;
 function setLobbySkin(){if(LB)lobbyG.remove(LB.root);LB=makeBoxer(skinOf(S.equipped));lobbyG.add(LB.root)}
 setLobbySkin();
-const packG=new THREE.Group();lobbyG.add(packG);packG.visible=false;let PKM=null;
 
 // ---------- Arena de treino ----------
 const plats=[];let P,mode='lobby',seq=[],finished=false;
@@ -988,7 +989,7 @@ const WHEEL_DAILY=false;// mude para true para liberar só 1 giro por dia
 const PACKS=[[100,'💎',''],[550,'💎',''],[1600,'💎',''],[3600,'💰','POPULAR'],[7000,'📦',''],[15000,'🎁','MELHOR VALOR']];
 const fmt=n=>n.toLocaleString('pt-BR');
 const noobSvg=()=>`<svg viewBox="0 0 100 120"><defs><clipPath id="cn"><rect x="24" y="44" width="52" height="40" rx="18"/></clipPath></defs><rect x="31" y="76" width="18" height="24" rx="9" fill="#2b3f86"/><rect x="51" y="76" width="18" height="24" rx="9" fill="#2b3f86"/><ellipse cx="39" cy="106" rx="13" ry="8" fill="#fff"/><ellipse cx="61" cy="106" rx="13" ry="8" fill="#fff"/><rect x="24" y="44" width="52" height="40" rx="18" fill="#d63a3a"/><g clip-path="url(#cn)" fill="#fff"><rect x="24" y="49.7" width="52" height="5.7"/><rect x="24" y="61" width="52" height="5.7"/><rect x="24" y="72.4" width="52" height="5.7"/></g><rect x="11" y="48" width="16" height="26" rx="8" fill="#151515"/><rect x="73" y="48" width="16" height="26" rx="8" fill="#151515"/><circle cx="19" cy="76" r="9" fill="#151515"/><circle cx="81" cy="76" r="9" fill="#151515"/><ellipse cx="19" cy="68" rx="9" ry="4.5" fill="#fff" stroke="#d63a3a" stroke-width="3"/><ellipse cx="81" cy="68" rx="9" ry="4.5" fill="#fff" stroke="#d63a3a" stroke-width="3"/><rect x="24" y="6" width="52" height="42" rx="21" fill="#151515"/><ellipse cx="40" cy="27" rx="3" ry="5" fill="none" stroke="#5a4716" stroke-width="2"/><ellipse cx="60" cy="27" rx="3" ry="5" fill="none" stroke="#5a4716" stroke-width="2"/><path d="M41 36q9 7 18 0" stroke="#5a4716" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
-function setModel(m){scrModel=m;packG.visible=m=='pack';const v=!m;ped.visible=ring.visible=v;shapes.forEach(o=>o.visible=v);if(LB)LB.root.visible=!m||m=='skins'||m=='wheel'||m=='profile';document.body.classList.toggle('pbg',m=='profile')}
+function setModel(m){scrModel=m;const v=!m;ped.visible=ring.visible=v;shapes.forEach(o=>o.visible=v);if(LB)LB.root.visible=!m||m=='skins'||m=='wheel'||m=='profile';document.body.classList.toggle('pbg',m=='profile')}
 function showScr(m){$('#lobby').classList.add('hide');$('#scr').classList.remove('hide');setModel(m)}
 function closeScr(){if(scrModel=='pack'){openShop('dest');return}$('#scr').classList.add('hide');$('#lobby').classList.remove('hide');setModel(null);cam.clearViewOffset()}
 const tabsHtml=(L,cur,fn)=>L.map(t=>`<button class="tb ${t[0]==cur?'on':''}" onclick="${fn}('${t[0]}')"><span class="ic">${t[1]}</span>${t[2]}</button>`).join('');
@@ -1237,7 +1238,8 @@ function xmasBuild(){
 function xmasResize(){
  if(!XM.ok)return;const h=XM.cv.parentNode;if(!h)return;const w=h.clientWidth||360,hh=h.clientHeight||260;XM.w=w;XM.h=hh;XM.r.setSize(w,hh,false);
  const a=w/hh,cam=XM.cam,tg=new THREE.Vector3(.9,1.75,.2),fv=cam.fov*Math.PI/180,d=Math.max(6.4/2/Math.tan(fv/2),11.2/2/(Math.tan(fv/2)*a));
- cam.aspect=a;cam.position.set(tg.x+d*.12,tg.y+d*.2,tg.z+d*.97);cam.lookAt(tg);cam.setViewOffset(w,hh,-w*(a>1.7?.17:.04),0,w,hh)}
+ cam.aspect=a;if(!XM.focus){XM.cp=new THREE.Vector3(tg.x+d*.12,tg.y+d*.2,tg.z+d*.97);XM.cl=tg.clone();XM.vo=-(a>1.7?.17:.04)}xmasApplyCam()}
+function xmasApplyCam(){const cam=XM.cam;cam.position.copy(XM.cp);cam.lookAt(XM.cl);cam.setViewOffset(XM.w,XM.h,XM.vo*XM.w,0,XM.w,XM.h)}
 function xmasLoop(n){
  if(!XM.run)return;const h=XM.cv.parentNode,sc0=$('#scr');
  if(!h||!h.isConnected||!sc0||sc0.classList.contains('hide')){XM.run=false;return}
@@ -1254,9 +1256,14 @@ function xmasLoop(n){
  XM.blink.forEach(b=>b.m.scale.setScalar(b.b*(.8+.45*Math.max(0,sn(t*3+b.p)))));
  const pp=XM.pp;for(let i=0;i<XM.N;i++){pp[i*3+1]-=XM.vv[i]*dt;pp[i*3]+=(sn(t*.8+XM.ph[i])*.45-XM.FW[0]*XM.SPD*.3)*dt;pp[i*3+2]+=-XM.FW[1]*XM.SPD*.3*dt;if(pp[i*3]>16)pp[i*3]-=32;else if(pp[i*3]<-16)pp[i*3]+=32;if(pp[i*3+2]>12)pp[i*3+2]-=26;else if(pp[i*3+2]<-14)pp[i*3+2]+=26;if(pp[i*3+1]<0){pp[i*3+1]=14;pp[i*3]=(Math.random()-.5)*30}}
  XM.snow.geometry.attributes.position.needsUpdate=true;
+ if(XM.focus){// tela do pacote: a câmera voa até a cara da Rena (DR) ou do Papai Noel (SD), com a animação rodando
+  const k=1-Math.exp(-dt*3.2),V=THREE.Vector3,g=XM.focus=='SD'?XM.SD:XM.DR;XM.sl.updateMatrixWorld(true);XM.DR.root.updateMatrixWorld(true);
+  const F=g.rig.localToWorld(new V(0,2.15,0)),fw=new V(XM.FW[0],0,XM.FW[1]).multiplyScalar(.6).add(new V(.123,0,.992).multiplyScalar(.4)).normalize();
+  const tp=F.clone().addScaledVector(fw,3.8);tp.y+=.1;const tl=F.clone();tl.y-=.2;
+  XM.cp.lerp(tp,k);XM.cl.lerp(tl,k);XM.vo+=(.13-XM.vo)*k;xmasApplyCam()}
  XM.r.render(XM.sc,XM.cam)}
 function xmasMount(){
- const h=$('#xmh');if(!h)return;
+ const h=$('#xmh');if(!h)return;XM.focus=null;
  try{if(!XM.ok)xmasBuild();while(h.firstChild)h.removeChild(h.firstChild);h.appendChild(XM.cv);xmasResize();
   if(!XM.run){XM.run=true;XM.last=performance.now();requestAnimationFrame(xmasLoop)}}
  catch(e){console.warn('capa 3D indisponível',e)}}
@@ -1265,32 +1272,27 @@ function pkHtml(){const own=S.owned.includes('santa')&&S.owned.includes('rudolph
  return `<div class="pk" onclick="openPack()"><div class="pkimg" id="xmh">${santaSvg()}</div><span class="pknew">NOVO</span><div class="pkinfo"><div class="pklim">LIMITADO</div><div class="pkn">PACOTE NATALINO</div><span class="rar leg">LENDÁRIA</span><div class="pkd">Skins exclusivas: Papai Noel + Rena</div><div class="pkp"><b>💎 ${fmt(SANTA_PRICE)}</b><span class="pkoff">-25%</span><s>💎 ${fmt(2000)}</s></div>${own?'<button class="gb dn">COMPRADO ✔</button>':'<button class="gb" onclick="openPack()">COMPRAR</button>'}</div></div>`}
 function buySanta(){if(S.owned.includes('santa')&&S.owned.includes('rudolph'))return;if(S.dia<SANTA_PRICE){toast('Faltam '+fmt(SANTA_PRICE-S.dia)+' diamantes! Pegue na aba DIAMANTES');return}
  S.dia-=SANTA_PRICE;S.owned.push('santa');if(!S.owned.includes('rudolph'))S.owned.push('rudolph');S.equipped='santa';save();setLobbySkin();refreshHud();toast('🎅 Pacote Natalino: Papai Noel e Rena desbloqueados!');shopRender('dest')}
-// ---------- Tela do Pacote Natalino: câmera dá zoom na cara da Rena; embaixo escolhe Rena / Papai Noel (a câmera vai até a skin escolhida) ----------
+// ---------- Tela do Pacote Natalino: a câmera da PRÓPRIA ANIMAÇÃO (trenó + rena) dá zoom na cara da Rena; embaixo escolhe Rena / Papai Noel e a câmera vai até a skin escolhida ----------
 const SKIN_PRICE=1000;// cada skin sozinha custa 1000; juntas = 2000, mas o pacote custa SANTA_PRICE (mais barato)
-const PKX={rudolph:-2.4,santa:2.4},PKN={rudolph:'Rena',santa:'Papai Noel'};
-let PKSEL='rudolph';const PKC={x:0,y:2.1,z:6.9,ly:1.95};
-function packBuild(){if(PKM)return;const t0=S.tone;S.tone='';
- try{PKM={rudolph:makeBoxer(skinOf('rudolph')),santa:makeBoxer(skinOf('santa'))}}finally{S.tone=t0}
- for(const id in PKM){PKM[id].root.position.x=PKX[id];packG.add(PKM[id].root)}}
-function openPack(){showScr('pack');packBuild();PKSEL='rudolph';Object.assign(PKC,{x:0,y:2.1,z:6.9,ly:1.95});// começa longe e dá zoom na Rena (a da frente)
- $('#stabs').innerHTML='';$('#dcnt').classList.remove('hide');$('#sbody').className='pack';packRender()}
-function packPick(id){PKSEL=id;packRender()}
+const PKN={rudolph:'Rena',santa:'Papai Noel'};
+let PKSEL='rudolph';
+function openPack(){showScr('pack');$('#stabs').innerHTML='';$('#dcnt').classList.remove('hide');$('#sbody').className='pack';
+ $('#sbody').innerHTML='<div class="pkimg" id="xmh"></div><div id="pkui"></div>';PKSEL='rudolph';
+ xmasMount();XM.focus='DR';packRender()}// a animação continua rolando e a câmera dá zoom na Rena (a da frente)
+function packPick(id){PKSEL=id;XM.focus=id=='santa'?'SD':'DR';packRender()}
 function packRender(){const has=id=>S.owned.includes(id),sk=skinOf(PKSEL),noneOwned=!has('santa')&&!has('rudolph'),both=has('santa')&&has('rudolph');
  const cards=['rudolph','santa'].map(id=>{const o=has(id);let ic;try{ic=svgOf(id)}catch(e){ic=''}
   return `<div class="pkv-c ${id==PKSEL?'sel':''} ${o?'own':''}" onclick="packPick('${id}')">${ic}<em>${PKN[id]}</em><i>${o?'✔ SUA':'💎 '+fmt(SKIN_PRICE)}</i></div>`}).join('');
  const packBlock=noneOwned?`<div class="pkv-b"><b>PACOTE COMPLETO</b><div class="pkv-p">💎 ${fmt(SANTA_PRICE)} <s>💎 ${fmt(SKIN_PRICE*2)}</s></div><button class="gb" onclick="buyPack()">COMPRAR</button></div>`:'';
  const oneBlock=has(PKSEL)?`<div class="pkv-b"><b>${PKN[PKSEL].toUpperCase()}</b><button class="gb dn">COMPRADO ✔</button></div>`
   :`<div class="pkv-b"><b>SÓ ${PKN[PKSEL].toUpperCase()}</b><div class="pkv-p">💎 ${fmt(SKIN_PRICE)}</div><button class="gb" onclick="buyOne('${PKSEL}')">COMPRAR</button></div>`;
- $('#sbody').innerHTML=`<div class="pkv-name"><b>${esc(sk.name.toUpperCase())}</b><span class="rar leg">LENDÁRIA</span></div><div class="pkv-sel">${cards}</div><div class="pkv-buy">${both?'<div class="pkv-ok">✔ PACOTE COMPLETO</div>':packBlock+oneBlock}</div>`}
+ $('#pkui').innerHTML=`<div class="pkv-name"><b>${esc(sk.name.toUpperCase())}</b><span class="rar leg">LENDÁRIA</span></div><div class="pkv-sel">${cards}</div><div class="pkv-buy">${both?'<div class="pkv-ok">✔ PACOTE COMPLETO</div>':packBlock+oneBlock}</div>`}
 function buyPack(){if(S.owned.includes('santa')||S.owned.includes('rudolph'))return packRender();
  if(S.dia<SANTA_PRICE){toast('Faltam '+fmt(SANTA_PRICE-S.dia)+' diamantes! Pegue na aba DIAMANTES');return}
  S.dia-=SANTA_PRICE;S.owned.push('santa','rudolph');S.equipped=PKSEL;save();setLobbySkin();refreshHud();toast('🎅 Pacote Natalino: Papai Noel e Rena desbloqueados!');packRender()}
 function buyOne(id){if(S.owned.includes(id))return packRender();
  if(S.dia<SKIN_PRICE){toast('Faltam '+fmt(SKIN_PRICE-S.dia)+' diamantes! Pegue na aba DIAMANTES');return}
  S.dia-=SKIN_PRICE;S.owned.push(id);S.equipped=id;save();setLobbySkin();refreshHud();toast('🎁 '+skinOf(id).name+' desbloqueada!');packRender()}
-function packCam(dt){const k=1-Math.exp(-dt*3.5);PKC.x+=(PKX[PKSEL]-PKC.x)*k;PKC.y+=(1.95-PKC.y)*k;PKC.z+=(2.9-PKC.z)*k;PKC.ly+=(1.8-PKC.ly)*k;
- cam.position.set(PKC.x,PKC.y,PKC.z);cam.lookAt(PKC.x,PKC.ly,0);cam.setViewOffset(innerWidth,innerHeight,.14*innerWidth,0,innerWidth,innerHeight);
- for(const id in PKM){const b=PKM[id];pose(b,'idle',T,dt);b.root.rotation.y=Math.sin(T*.7+(id=='santa'?1.5:0))*.3}}
 function lockedSkin(id){const k=skinOf(id);if(id=='santa'||id=='rudolph'){toast('🔒 '+k.name+' — exclusiva do Pacote Natalino (loja > Destaques)');return}toast('🔒 '+k.name+' ('+k.rar+') — abra caixas na loja para ganhar')}
 function equip(id){if(!S.owned.includes(id))return;S.equipped=id;save();setLobbySkin();skGo('skins')}
 function openWheel(){showScr('wheel');$('#dcnt').classList.remove('hide');$('#stabs').innerHTML='';$('#sbody').className='shop wide';$('#sbody').innerHTML=`<div class="stitle">ROLETA DIÁRIA</div><div class="sc">${wheelHtml()}</div>`}
@@ -1493,7 +1495,7 @@ function perf(r){fN++;fT+=r;if(fT<1)return;const f=fN/fT;fN=0;fT=0;
 function loop(n){requestAnimationFrame(loop);const raw=(n-last)/1000;let dt=Math.min(.066,raw);last=n;T+=dt;perf(raw);pollPad(dt);
  if(mode=='result'){resTick(dt)}else if(mode=='lobby'){
   if(!cp)lobbyRot+=dt*.8;LB.root.rotation.y=scrModel=='wheel'?.35:lobbyRot;pose(LB,'idle',T,dt);ring.rotation.z=T;shapes.forEach((o,i)=>{o.rotation.x=T*.5+i;o.rotation.y=T*.4;o.position.y+=Math.sin(T+i)*.003});
-  if(scrModel=='pack')packCam(dt);else if(scrModel){const k=scrModel=='skins'||scrModel=='profile';cam.position.set(0,k?1.6:1.9,k?5:6.4);cam.lookAt(0,k?1.1:2,0);cam.setViewOffset(innerWidth,innerHeight,(k?.19:-.05)*innerWidth,0,innerWidth,innerHeight)}else{cam.clearViewOffset();cam.position.set(0,2.1,6.9);cam.lookAt(0,1.95,0)}
+  if(scrModel){const k=scrModel=='skins'||scrModel=='profile';cam.position.set(0,k?1.6:1.9,k?5:6.4);cam.lookAt(0,k?1.1:2,0);cam.setViewOffset(innerWidth,innerHeight,(k?.19:-.05)*innerWidth,0,innerWidth,innerHeight)}else{cam.clearViewOffset();cam.position.set(0,2.1,6.9);cam.lookAt(0,1.95,0)}
  }else if(modal.classList.contains('hide'))step(dt,T,NET.wait);else if(NET.on)step(dt,T,true);
  R.render(scene,cam)}
 refreshHud();requestAnimationFrame(loop);
