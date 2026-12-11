@@ -137,6 +137,9 @@ input[type=text],input[type=number]{width:100%;box-sizing:border-box;padding:12p
 .pk .pkp{align-items:center;gap:clamp(8px,2vw,16px);flex-wrap:wrap}
 .pkoff{background:#f0283c;border:2px solid #ffb3bb;border-radius:10px;padding:2px 10px;font:900 clamp(13px,3.8vh,20px) system-ui;color:#fff}
 .pknew{position:absolute;top:clamp(10px,3vh,22px);right:clamp(12px,2vw,24px);z-index:3;background:#f0283c;border:2px solid #ffb3bb;border-radius:12px;padding:6px 18px;font:900 clamp(14px,4vh,22px) system-ui;color:#fff;box-shadow:0 3px 0 #8a1020}
+.shopall{position:relative;flex:1 1 0;min-height:0;height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth;pointer-events:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
+.shopall::-webkit-scrollbar{display:none}
+.sx{height:100%;box-sizing:border-box;display:flex;flex-direction:column;scroll-snap-align:start;scroll-snap-stop:always;padding-bottom:4px}
 .stitle{font:900 clamp(18px,4.6vh,30px) system-ui;text-shadow:0 2px 0 #0a2a7a;padding:4px 0 6px;pointer-events:none}
 .sc{flex:1;min-height:0;position:relative}
 .soon{height:100%;box-sizing:border-box;border:3px solid #0d2e8c;border-radius:14px;background:linear-gradient(#2a58c2,#1f45a3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:900 clamp(20px,6vh,34px) system-ui}
@@ -302,6 +305,25 @@ body.pbg{background:repeating-conic-gradient(from 8deg at 30% 55%,#ffffff1c 0 1.
 #rs0 .rcd{position:absolute;right:clamp(24px,5vw,70px);bottom:calc(clamp(18px,6vh,50px) + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:14px}
 #rs0 .rcd span{font:900 clamp(13px,3.6vh,20px) system-ui;text-align:right;line-height:1.15;text-shadow:0 2px 0 #0a2a7a}
 #rs0 .rcd b{font:900 clamp(30px,9vh,52px) system-ui;color:#ffd23f;text-shadow:0 3px 0 #b87400;min-width:.8em;text-align:center}
+
+/* ---- tela do Pacote Natalino (zoom na cara + escolha de skin) ---- */
+#sbody.pack{inset:0}
+.pkv-name{position:absolute;left:calc(14px + var(--sl));top:calc(64px + env(safe-area-inset-top,0px));max-width:24vw;pointer-events:none}
+.pkv-name b{display:block;font:900 clamp(20px,7vh,38px) system-ui;line-height:1;text-shadow:0 3px 0 #0a2a7a,0 0 8px #0a2a7a}
+.pkv-sel{position:absolute;left:0;right:clamp(210px,38vw,330px);bottom:10px;display:flex;justify-content:center;gap:10px;pointer-events:none}
+.pkv-c{pointer-events:auto;position:relative;width:clamp(84px,25vh,132px);height:clamp(98px,29vh,150px);box-sizing:border-box;border:3px solid #6f93ff;border-radius:10px;background:linear-gradient(#2a58c2,#1b3a98);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 2px;cursor:pointer;overflow:hidden}
+.pkv-c.sel{border-color:#ffe14d;box-shadow:0 0 0 2px #ffe14d88}
+.pkv-c svg{flex:1;min-height:0;width:100%}
+.pkv-c em{font:900 clamp(11px,3.2vh,15px) system-ui;font-style:normal;text-shadow:0 2px 0 #0a2a7a;white-space:nowrap}
+.pkv-c i{font:900 clamp(11px,3.2vh,15px) system-ui;font-style:normal;color:#ffe14d;text-shadow:0 2px 0 #0a2a7a}
+.pkv-c.own i{color:#7dff8a}
+.pkv-buy{position:absolute;right:calc(14px + var(--sr));bottom:10px;width:clamp(190px,34vw,310px);display:flex;flex-direction:column;gap:clamp(6px,2vh,12px);pointer-events:none}
+.pkv-b{pointer-events:auto;box-sizing:border-box;border:3px solid #0d2e8c;border-radius:12px;background:linear-gradient(#2a58c2,#1f45a3);padding:clamp(6px,1.8vh,10px) 12px;display:flex;flex-direction:column;gap:4px}
+.pkv-b b{font:900 clamp(12px,3.4vh,17px) system-ui;color:#cfe0ff}
+.pkv-p{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:900 clamp(16px,5vh,26px) system-ui;color:#ffe14d;text-shadow:0 2px 0 #0a2a7a}
+.pkv-p s{font-size:.7em;color:#fff;opacity:.7}
+.pkv-b .gb{padding:7px 12px;font-size:clamp(15px,4.6vh,22px)}
+.pkv-ok{pointer-events:auto;text-align:center;font:900 clamp(14px,4vh,20px) system-ui;background:#1fa21f;border-radius:12px;padding:10px}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="ui">
@@ -669,6 +691,7 @@ const shapes=[];for(let i=0;i<14;i++){const o=new THREE.Mesh(new THREE.Icosahedr
 let LB,lobbyRot=0,lt=0;
 function setLobbySkin(){if(LB)lobbyG.remove(LB.root);LB=makeBoxer(skinOf(S.equipped));lobbyG.add(LB.root)}
 setLobbySkin();
+const packG=new THREE.Group();lobbyG.add(packG);packG.visible=false;let PKM=null;
 
 // ---------- Arena de treino ----------
 const plats=[];let P,mode='lobby',seq=[],finished=false;
@@ -965,13 +988,13 @@ const WHEEL_DAILY=false;// mude para true para liberar só 1 giro por dia
 const PACKS=[[100,'💎',''],[550,'💎',''],[1600,'💎',''],[3600,'💰','POPULAR'],[7000,'📦',''],[15000,'🎁','MELHOR VALOR']];
 const fmt=n=>n.toLocaleString('pt-BR');
 const noobSvg=()=>`<svg viewBox="0 0 100 120"><defs><clipPath id="cn"><rect x="24" y="44" width="52" height="40" rx="18"/></clipPath></defs><rect x="31" y="76" width="18" height="24" rx="9" fill="#2b3f86"/><rect x="51" y="76" width="18" height="24" rx="9" fill="#2b3f86"/><ellipse cx="39" cy="106" rx="13" ry="8" fill="#fff"/><ellipse cx="61" cy="106" rx="13" ry="8" fill="#fff"/><rect x="24" y="44" width="52" height="40" rx="18" fill="#d63a3a"/><g clip-path="url(#cn)" fill="#fff"><rect x="24" y="49.7" width="52" height="5.7"/><rect x="24" y="61" width="52" height="5.7"/><rect x="24" y="72.4" width="52" height="5.7"/></g><rect x="11" y="48" width="16" height="26" rx="8" fill="#151515"/><rect x="73" y="48" width="16" height="26" rx="8" fill="#151515"/><circle cx="19" cy="76" r="9" fill="#151515"/><circle cx="81" cy="76" r="9" fill="#151515"/><ellipse cx="19" cy="68" rx="9" ry="4.5" fill="#fff" stroke="#d63a3a" stroke-width="3"/><ellipse cx="81" cy="68" rx="9" ry="4.5" fill="#fff" stroke="#d63a3a" stroke-width="3"/><rect x="24" y="6" width="52" height="42" rx="21" fill="#151515"/><ellipse cx="40" cy="27" rx="3" ry="5" fill="none" stroke="#5a4716" stroke-width="2"/><ellipse cx="60" cy="27" rx="3" ry="5" fill="none" stroke="#5a4716" stroke-width="2"/><path d="M41 36q9 7 18 0" stroke="#5a4716" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
-function setModel(m){scrModel=m;const v=!m;ped.visible=ring.visible=v;shapes.forEach(o=>o.visible=v);if(LB)LB.root.visible=!m||m=='skins'||m=='wheel'||m=='profile';document.body.classList.toggle('pbg',m=='profile')}
+function setModel(m){scrModel=m;packG.visible=m=='pack';const v=!m;ped.visible=ring.visible=v;shapes.forEach(o=>o.visible=v);if(LB)LB.root.visible=!m||m=='skins'||m=='wheel'||m=='profile';document.body.classList.toggle('pbg',m=='profile')}
 function showScr(m){$('#lobby').classList.add('hide');$('#scr').classList.remove('hide');setModel(m)}
-function closeScr(){$('#scr').classList.add('hide');$('#lobby').classList.remove('hide');setModel(null);cam.clearViewOffset()}
+function closeScr(){if(scrModel=='pack'){openShop('dest');return}$('#scr').classList.add('hide');$('#lobby').classList.remove('hide');setModel(null);cam.clearViewOffset()}
 const tabsHtml=(L,cur,fn)=>L.map(t=>`<button class="tb ${t[0]==cur?'on':''}" onclick="${fn}('${t[0]}')"><span class="ic">${t[1]}</span>${t[2]}</button>`).join('');
 function addDia(n){S.dia+=n;save();refreshHud()}
 function getDia(i){addDia(PACKS[i][0]);toast('+'+fmt(PACKS[i][0])+' diamantes (grátis para teste)')}
-function openShop(t){showScr(null);shopGo(t||'dest')}
+function openShop(t){showScr(null);shopRender(t||'dest')}
 const boxSvg=(c1,c2,rb)=>`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="34" ry="6" fill="#0004"/><rect x="18" y="46" width="64" height="42" rx="7" fill="${c2}"/><rect x="14" y="32" width="72" height="20" rx="7" fill="${c1}"/><rect x="44" y="32" width="12" height="56" fill="${rb}"/><ellipse cx="42" cy="26" rx="10" ry="7" fill="${rb}"/><ellipse cx="58" cy="26" rx="10" ry="7" fill="${rb}"/><circle cx="50" cy="29" r="5.5" fill="${rb}" stroke="#0003"/><circle cx="50" cy="66" r="6" fill="#ffd84a" stroke="#0004" stroke-width="1.5"/><rect x="48.4" y="66" width="3.2" height="7" rx="1.2" fill="#0005"/><path d="M20 38h60" stroke="#fff6" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 const BOXES=[['CAIXA RARA','RARA','rr','r-rr',['#6fb0ff','#2f6be0','#ffffff']],['CAIXA ÉPICA','ÉPICA','epi','r-epi',['#c79bff','#7a3fe0','#ffd84a']],['CAIXA LENDÁRIA','LENDÁRIA','leg','r-leg',['#ffe066','#e09a00','#d62d2d']]];
 const BOX_PRICE={'RARA':100,'ÉPICA':300,'LENDÁRIA':900},BOX_EXCL=['santa','unicorn','rudolph'];
@@ -991,11 +1014,19 @@ function openBox(i){if(boxBusy)return;const b=BOXES[i],rar=b[1],pr=BOX_PRICE[rar
   o.innerHTML=`<div class="bxflash"></div><div class="bxray"></div><div class="bxr"><div class="bxsk">${svgOf(pick.id)}</div><div class="bxi"><div class="bxk">${dup?'SKIN REPETIDA':'NOVA SKIN!'}</div><div class="bxsn">${esc(pick.name.toUpperCase())}</div><span class="rar ${pick.leg?'leg':pick.cls||''}">${pick.rar}</span>${dup?`<div class="bxd">Você recebeu 💎 ${fmt(back)} de volta</div>`:''}<div class="bxb">${dup?'':`<button class="btn y" onclick="bxEquip('${pick.id}')">EQUIPAR</button>`}<button class="btn" onclick="bxClose()">OK</button></div></div></div>`},2900)}
 function bxClose(){const o=$('#bxo');if(o)o.remove();boxBusy=false;if(typeof shopTab!=='undefined'&&shopTab=='car')shopGo('car')}
 function bxEquip(id){S.equipped=id;save();setLobbySkin();bxClose();toast('Skin equipada!')}
-function shopGo(t){shopTab=t;setModel(null);$('#dcnt').classList.remove('hide');
- $('#stabs').innerHTML=tabsHtml([['dest','⭐','DESTAQUES'],['car','📦','CAIXAS'],['dia','💎','DIAMANTES']],t,'shopGo');
- const soon='<div class="soon"><div style="font-size:48px">🔒</div>EM BREVE</div>';
- const T={dest:['DESTAQUES DA BETA',pkHtml()],car:['CAIXAS',boxesHtml()],dia:['DIAMANTES','<div class="dscroll"><div class="dg">'+PACKS.map((p,i)=>`<div class="dc">${p[2]?`<span class="bd">${p[2]}</span>`:''}<div class="dt"><span class="di">${p[1]}</span><div><b>${fmt(p[0])}</b><small>DIAMANTES</small></div></div><button class="gb" onclick="getDia(${i})">GRÁTIS</button></div>`).join('')+'</div><div class="promo"><b>🎟️ CÓDIGO PROMOCIONAL</b><div class="pr"><input type="text" id="pcode" maxlength="16" placeholder="Digite o código" autocomplete="off" autocapitalize="characters"><button class="gb" onclick="redeem()">RESGATAR</button></div></div></div>']}[t];
- $('#sbody').className='shop';$('#sbody').innerHTML=`<div class="stitle">${T[0]}</div><div class="sc">${T[1]}</div>`;if(t=='dest')xmasMount()}
+let shopLock=0;
+const diaHtml=()=>'<div class="dscroll"><div class="dg">'+PACKS.map((p,i)=>`<div class="dc">${p[2]?`<span class="bd">${p[2]}</span>`:''}<div class="dt"><span class="di">${p[1]}</span><div><b>${fmt(p[0])}</b><small>DIAMANTES</small></div></div><button class="gb" onclick="getDia(${i})">GRÁTIS</button></div>`).join('')+'</div><div class="promo"><b>🎟️ CÓDIGO PROMOCIONAL</b><div class="pr"><input type="text" id="pcode" maxlength="16" placeholder="Digite o código" autocomplete="off" autocapitalize="characters"><button class="gb" onclick="redeem()">RESGATAR</button></div></div></div>';
+function shopTabs(){$('#stabs').innerHTML=tabsHtml([['dest','⭐','DESTAQUES'],['car','📦','CAIXAS'],['dia','💎','DIAMANTES']],shopTab,'shopGo')}
+// monta a loja inteira (uma página só, rolagem vertical com "encaixe" em cada parte) e vai para a parte pedida
+function shopRender(t){shopTab=t||'dest';setModel(null);$('#dcnt').classList.remove('hide');shopTabs();
+ $('#sbody').className='shop';
+ $('#sbody').innerHTML=`<div class="shopall" id="shopall" onscroll="shopSync()"><section class="sx" id="sx-dest"><div class="stitle">DESTAQUES DA BETA</div><div class="sc">${pkHtml()}</div></section><section class="sx" id="sx-car"><div class="stitle">CAIXAS</div><div class="sc">${boxesHtml()}</div></section><section class="sx" id="sx-dia"><div class="stitle">DIAMANTES</div><div class="sc">${diaHtml()}</div></section></div>`;
+ xmasMount();
+ const sa=$('#shopall'),sec=$('#sx-'+shopTab);if(sa&&sec){sa.style.scrollBehavior='auto';sa.scrollTop=sec.offsetTop;sa.style.scrollBehavior=''}}
+// clicar na aba rola suavemente até a parte; rolar a página muda a aba destacada
+function shopGo(t){const sa=$('#shopall'),sec=$('#sx-'+t),sc0=$('#scr');if(!sa||!sec||!sc0||sc0.classList.contains('hide')){shopRender(t);return}
+ shopTab=t;shopTabs();shopLock=Date.now()+800;sa.scrollTo({top:sec.offsetTop,behavior:'smooth'})}
+function shopSync(){if(Date.now()<shopLock)return;const sa=$('#shopall');if(!sa)return;const i=Math.round(sa.scrollTop/Math.max(1,sa.clientHeight)),t=['dest','car','dia'][Math.min(2,Math.max(0,i))];if(t!=shopTab){shopTab=t;shopTabs()}}
 function dragonSlot(){let d;try{d=svgOf('dragon').replace('<svg ','<svg x="124" y="33" width="52" height="62" ')}catch(e){d='<text x="150" y="82" text-anchor="middle" font-size="44">🐉</text>'}
  return d+'<text x="150" y="110" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" stroke="#0006" stroke-width="3" paint-order="stroke">1%</text>'}
 function wheelHtml(){
@@ -1135,7 +1166,7 @@ function xmasBuild(){
  // chão de neve
  const gnd=new THREE.Mesh(new THREE.CircleGeometry(45,48),Mx(0xeaf3ff,.9));gnd.rotation.x=-Math.PI/2;sc.add(gnd);
  // ---- cenário em esteira: tudo passa pela estrada (eixo "u") enquanto o trenó e a rena ficam no lugar; ao sair, volta pro começo (loop infinito) ----
- const TH=-.8,FW=[Math.sin(TH),Math.cos(TH)],PP=[Math.cos(TH),-Math.sin(TH)],L=70,SPD=7,S0=[2.2,-1.2],scroll=[];
+ const TH=-.8,FW=[Math.sin(TH),Math.cos(TH)],PP=[Math.cos(TH),-Math.sin(TH)],L=70,SPD=4.2,S0=[2.2,-1.2],scroll=[];
  const place=(o,u,p,fy)=>{sc.add(o);scroll.push({o,u,p,fy});return o},rnd=(a,b)=>a+Math.random()*(b-a);
  const blink=[],BC=[0xff4d4d,0xffd23f,0x4fc3ff,0x3bd16f,0xff8ad8],BM=BC.map(Bm);
  // montes de neve dos dois lados (baixos, para não tapar o trenó)
@@ -1211,13 +1242,14 @@ function xmasLoop(n){
  if(!XM.run)return;const h=XM.cv.parentNode,sc0=$('#scr');
  if(!h||!h.isConnected||!sc0||sc0.classList.contains('hide')){XM.run=false;return}
  requestAnimationFrame(xmasLoop);const dt=Math.min((n-XM.last)/1000,.05);XM.last=n;if(!(dt>0))return;
+ const rc=h.getBoundingClientRect();if(rc.bottom<0||rc.top>innerHeight||rc.right<0||rc.left>innerWidth)return;
  if(h.clientWidth!==XM.w||h.clientHeight!==XM.h)xmasResize();
  const t=XM.t+=dt,sn=Math.sin;
  pose(XM.SD,'sit',t,dt);                        // Papai Noel sentado, acenando (mão sobe e desce)
- pose(XM.DR,'run',t*.62,dt);                    // rena correndo e puxando o trenó pra frente, sem parar
+ pose(XM.DR,'run',t*.4,dt);                    // rena correndo e puxando o trenó pra frente, sem parar
  XM.DR.hg.rotation.y=.3+sn(t*2.4)*.6;XM.DR.hg.rotation.z=sn(t*2.4+1.5)*.1;   // balança a cabeça de um lado pro outro
  pose(XM.SM,'idle',t,dt);
- XM.sl.position.y=Math.abs(sn(t*6.8))*.05;XM.sl.rotation.z=sn(t*1.7)*.015;
+ XM.sl.position.y=Math.abs(sn(t*4.4))*.05;XM.sl.rotation.z=sn(t*1.7)*.015;
  for(const it of XM.scroll){const u=((it.u-XM.SPD*t+XM.L/2)%XM.L+XM.L)%XM.L-XM.L/2;it.o.position.x=XM.S0[0]+XM.FW[0]*u+XM.FW[1]*0+(Math.cos(-.8))*it.p;it.o.position.z=XM.S0[1]+XM.FW[1]*u+(-Math.sin(-.8))*it.p;if(it.fy)it.o.position.y=it.fy(u)}   // cenário passa em sentido contrário ao da corrida
  XM.blink.forEach(b=>b.m.scale.setScalar(b.b*(.8+.45*Math.max(0,sn(t*3+b.p)))));
  const pp=XM.pp;for(let i=0;i<XM.N;i++){pp[i*3+1]-=XM.vv[i]*dt;pp[i*3]+=(sn(t*.8+XM.ph[i])*.45-XM.FW[0]*XM.SPD*.3)*dt;pp[i*3+2]+=-XM.FW[1]*XM.SPD*.3*dt;if(pp[i*3]>16)pp[i*3]-=32;else if(pp[i*3]<-16)pp[i*3]+=32;if(pp[i*3+2]>12)pp[i*3+2]-=26;else if(pp[i*3+2]<-14)pp[i*3+2]+=26;if(pp[i*3+1]<0){pp[i*3+1]=14;pp[i*3]=(Math.random()-.5)*30}}
@@ -1230,9 +1262,35 @@ function xmasMount(){
  catch(e){console.warn('capa 3D indisponível',e)}}
 const SANTA_PRICE=1500;
 function pkHtml(){const own=S.owned.includes('santa')&&S.owned.includes('rudolph');
- return `<div class="pk"><div class="pkimg" id="xmh">${santaSvg()}</div><span class="pknew">NOVO</span><div class="pkinfo"><div class="pklim">LIMITADO</div><div class="pkn">PACOTE NATALINO</div><span class="rar leg">LENDÁRIA</span><div class="pkd">Skins exclusivas: Papai Noel + Rena</div><div class="pkp"><b>💎 ${fmt(SANTA_PRICE)}</b><span class="pkoff">-25%</span><s>💎 ${fmt(2000)}</s></div>${own?'<button class="gb dn">COMPRADO ✔</button>':'<button class="gb" onclick="buySanta()">COMPRAR</button>'}</div></div>`}
+ return `<div class="pk" onclick="openPack()"><div class="pkimg" id="xmh">${santaSvg()}</div><span class="pknew">NOVO</span><div class="pkinfo"><div class="pklim">LIMITADO</div><div class="pkn">PACOTE NATALINO</div><span class="rar leg">LENDÁRIA</span><div class="pkd">Skins exclusivas: Papai Noel + Rena</div><div class="pkp"><b>💎 ${fmt(SANTA_PRICE)}</b><span class="pkoff">-25%</span><s>💎 ${fmt(2000)}</s></div>${own?'<button class="gb dn">COMPRADO ✔</button>':'<button class="gb" onclick="openPack()">COMPRAR</button>'}</div></div>`}
 function buySanta(){if(S.owned.includes('santa')&&S.owned.includes('rudolph'))return;if(S.dia<SANTA_PRICE){toast('Faltam '+fmt(SANTA_PRICE-S.dia)+' diamantes! Pegue na aba DIAMANTES');return}
- S.dia-=SANTA_PRICE;S.owned.push('santa');if(!S.owned.includes('rudolph'))S.owned.push('rudolph');S.equipped='santa';save();setLobbySkin();refreshHud();toast('🎅 Pacote Natalino: Papai Noel e Rena desbloqueados!');shopGo('dest')}
+ S.dia-=SANTA_PRICE;S.owned.push('santa');if(!S.owned.includes('rudolph'))S.owned.push('rudolph');S.equipped='santa';save();setLobbySkin();refreshHud();toast('🎅 Pacote Natalino: Papai Noel e Rena desbloqueados!');shopRender('dest')}
+// ---------- Tela do Pacote Natalino: câmera dá zoom na cara da Rena; embaixo escolhe Rena / Papai Noel (a câmera vai até a skin escolhida) ----------
+const SKIN_PRICE=1000;// cada skin sozinha custa 1000; juntas = 2000, mas o pacote custa SANTA_PRICE (mais barato)
+const PKX={rudolph:-2.4,santa:2.4},PKN={rudolph:'Rena',santa:'Papai Noel'};
+let PKSEL='rudolph';const PKC={x:0,y:2.1,z:6.9,ly:1.95};
+function packBuild(){if(PKM)return;const t0=S.tone;S.tone='';
+ try{PKM={rudolph:makeBoxer(skinOf('rudolph')),santa:makeBoxer(skinOf('santa'))}}finally{S.tone=t0}
+ for(const id in PKM){PKM[id].root.position.x=PKX[id];packG.add(PKM[id].root)}}
+function openPack(){showScr('pack');packBuild();PKSEL='rudolph';Object.assign(PKC,{x:0,y:2.1,z:6.9,ly:1.95});// começa longe e dá zoom na Rena (a da frente)
+ $('#stabs').innerHTML='';$('#dcnt').classList.remove('hide');$('#sbody').className='pack';packRender()}
+function packPick(id){PKSEL=id;packRender()}
+function packRender(){const has=id=>S.owned.includes(id),sk=skinOf(PKSEL),noneOwned=!has('santa')&&!has('rudolph'),both=has('santa')&&has('rudolph');
+ const cards=['rudolph','santa'].map(id=>{const o=has(id);let ic;try{ic=svgOf(id)}catch(e){ic=''}
+  return `<div class="pkv-c ${id==PKSEL?'sel':''} ${o?'own':''}" onclick="packPick('${id}')">${ic}<em>${PKN[id]}</em><i>${o?'✔ SUA':'💎 '+fmt(SKIN_PRICE)}</i></div>`}).join('');
+ const packBlock=noneOwned?`<div class="pkv-b"><b>PACOTE COMPLETO</b><div class="pkv-p">💎 ${fmt(SANTA_PRICE)} <s>💎 ${fmt(SKIN_PRICE*2)}</s></div><button class="gb" onclick="buyPack()">COMPRAR</button></div>`:'';
+ const oneBlock=has(PKSEL)?`<div class="pkv-b"><b>${PKN[PKSEL].toUpperCase()}</b><button class="gb dn">COMPRADO ✔</button></div>`
+  :`<div class="pkv-b"><b>SÓ ${PKN[PKSEL].toUpperCase()}</b><div class="pkv-p">💎 ${fmt(SKIN_PRICE)}</div><button class="gb" onclick="buyOne('${PKSEL}')">COMPRAR</button></div>`;
+ $('#sbody').innerHTML=`<div class="pkv-name"><b>${esc(sk.name.toUpperCase())}</b><span class="rar leg">LENDÁRIA</span></div><div class="pkv-sel">${cards}</div><div class="pkv-buy">${both?'<div class="pkv-ok">✔ PACOTE COMPLETO</div>':packBlock+oneBlock}</div>`}
+function buyPack(){if(S.owned.includes('santa')||S.owned.includes('rudolph'))return packRender();
+ if(S.dia<SANTA_PRICE){toast('Faltam '+fmt(SANTA_PRICE-S.dia)+' diamantes! Pegue na aba DIAMANTES');return}
+ S.dia-=SANTA_PRICE;S.owned.push('santa','rudolph');S.equipped=PKSEL;save();setLobbySkin();refreshHud();toast('🎅 Pacote Natalino: Papai Noel e Rena desbloqueados!');packRender()}
+function buyOne(id){if(S.owned.includes(id))return packRender();
+ if(S.dia<SKIN_PRICE){toast('Faltam '+fmt(SKIN_PRICE-S.dia)+' diamantes! Pegue na aba DIAMANTES');return}
+ S.dia-=SKIN_PRICE;S.owned.push(id);S.equipped=id;save();setLobbySkin();refreshHud();toast('🎁 '+skinOf(id).name+' desbloqueada!');packRender()}
+function packCam(dt){const k=1-Math.exp(-dt*3.5);PKC.x+=(PKX[PKSEL]-PKC.x)*k;PKC.y+=(1.95-PKC.y)*k;PKC.z+=(2.9-PKC.z)*k;PKC.ly+=(1.8-PKC.ly)*k;
+ cam.position.set(PKC.x,PKC.y,PKC.z);cam.lookAt(PKC.x,PKC.ly,0);cam.setViewOffset(innerWidth,innerHeight,.14*innerWidth,0,innerWidth,innerHeight);
+ for(const id in PKM){const b=PKM[id];pose(b,'idle',T,dt);b.root.rotation.y=Math.sin(T*.7+(id=='santa'?1.5:0))*.3}}
 function lockedSkin(id){const k=skinOf(id);if(id=='santa'||id=='rudolph'){toast('🔒 '+k.name+' — exclusiva do Pacote Natalino (loja > Destaques)');return}toast('🔒 '+k.name+' ('+k.rar+') — abra caixas na loja para ganhar')}
 function equip(id){if(!S.owned.includes(id))return;S.equipped=id;save();setLobbySkin();skGo('skins')}
 function openWheel(){showScr('wheel');$('#dcnt').classList.remove('hide');$('#stabs').innerHTML='';$('#sbody').className='shop wide';$('#sbody').innerHTML=`<div class="stitle">ROLETA DIÁRIA</div><div class="sc">${wheelHtml()}</div>`}
@@ -1435,7 +1493,7 @@ function perf(r){fN++;fT+=r;if(fT<1)return;const f=fN/fT;fN=0;fT=0;
 function loop(n){requestAnimationFrame(loop);const raw=(n-last)/1000;let dt=Math.min(.066,raw);last=n;T+=dt;perf(raw);pollPad(dt);
  if(mode=='result'){resTick(dt)}else if(mode=='lobby'){
   if(!cp)lobbyRot+=dt*.8;LB.root.rotation.y=scrModel=='wheel'?.35:lobbyRot;pose(LB,'idle',T,dt);ring.rotation.z=T;shapes.forEach((o,i)=>{o.rotation.x=T*.5+i;o.rotation.y=T*.4;o.position.y+=Math.sin(T+i)*.003});
-  if(scrModel){const k=scrModel=='skins'||scrModel=='profile';cam.position.set(0,k?1.6:1.9,k?5:6.4);cam.lookAt(0,k?1.1:2,0);cam.setViewOffset(innerWidth,innerHeight,(k?.19:-.05)*innerWidth,0,innerWidth,innerHeight)}else{cam.clearViewOffset();cam.position.set(0,2.1,6.9);cam.lookAt(0,1.95,0)}
+  if(scrModel=='pack')packCam(dt);else if(scrModel){const k=scrModel=='skins'||scrModel=='profile';cam.position.set(0,k?1.6:1.9,k?5:6.4);cam.lookAt(0,k?1.1:2,0);cam.setViewOffset(innerWidth,innerHeight,(k?.19:-.05)*innerWidth,0,innerWidth,innerHeight)}else{cam.clearViewOffset();cam.position.set(0,2.1,6.9);cam.lookAt(0,1.95,0)}
  }else if(modal.classList.contains('hide'))step(dt,T,NET.wait);else if(NET.on)step(dt,T,true);
  R.render(scene,cam)}
 refreshHud();requestAnimationFrame(loop);
